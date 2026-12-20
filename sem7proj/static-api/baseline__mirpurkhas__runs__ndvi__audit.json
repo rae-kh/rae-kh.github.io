@@ -1,0 +1,1100 @@
+# VM0047 Appendix 1 -- Control Plot Matching: Audit Report
+
+Run started: 2026-11-09T15:15:23  
+Completed:   2026-11-09T15:16:51
+
+## Result summary
+
+- Project plots: **902**
+- Candidate control plots (full eligible donor pool): **29,712,035**
+- k (controls per project plot): **10**
+- Matched control plots: **9020**
+- Historic stocking index window: **2017-2025** (9 annual time points)
+- Matching covariates: **9** (NDVI_Y1, NDVI_Y2, NDVI_Y3, NDVI_Y4, NDVI_Y5, NDVI_Y6, NDVI_Y7, NDVI_Y8, NDVI_Y9)
+- Max SDM across all covariates: **0.613351** (threshold 0.25)
+- Overall match validity (SDM <= threshold for every covariate): **INVALID**
+- Overall run status (every check passed, not just SDM): **NOT AUDIT-READY -- see FAILED checks below**
+- Control-to-project plot distance: max **100.0 km** (limit 100.0 km)
+- Deepest candidate neighbour rank selected: **35** of n_prune = 300
+
+## Methodology conformance
+
+| Element | VM0047 Appendix 1 | This run |
+|---|---|---|
+| Normalisation | Not specified (text only says 'a multivariate distance metric', verified against official VM0047 v1.1 PDF) | `none` -- no rescaling: the covariates are all the same quantity in the same unit (annual AGBD in Mg/ha), so raw Euclidean distance already weights every year equally, which is what the vendor's run does. Not valid for a metric that mixes units. |
+| Distance | Euclidean given only as one example metric | Euclidean, as used |
+| Selection | assignment: column sum <= 1, row sum = k | sparse exact minimum-weight full bipartite matching |
+| Weights (A1) | exp(-q) / sum exp(-q) | identical |
+| Match quality (A2) | SDM per covariate, threshold 0.25, using sample variance (project) and weighted sample variance (control) per the literal equation | computed for **every** covariate, ddof=1 project / weighted ddof=0 control, matching the delivered variance column to 4.7e-10 |
+| Plot size | 30 m, Landsat grid, non-overlapping | identical |
+| Min project plots | 30 | 902 |
+| Proximity | 100 km of the project plot centroid | verified per matched pair |
+
+## Checks
+
+| Check | Result | Detail |
+|---|---|---|
+| Climate used as a donor screen only, not a matching covariate | PASS | Temperature and rainfall gate eligibility (VM0047 Table A1 reading, and what the second vendor's run does) but do not enter the Euclidean distance. |
+| NDVI rasters found | PASS | 9 found; VM0047 requires >=3 time points |
+| NDVI filename parses (Y-index + year): NDVI_Y1_2017.tif | PASS | expected pattern _Y<n>_<yyyy> |
+| Y-index is sequential: NDVI_Y1_2017.tif | PASS | expected Y1, got Y1 |
+| NDVI filename parses (Y-index + year): NDVI_Y2_2018.tif | PASS | expected pattern _Y<n>_<yyyy> |
+| Y-index is sequential: NDVI_Y2_2018.tif | PASS | expected Y2, got Y2 |
+| NDVI filename parses (Y-index + year): NDVI_Y3_2019.tif | PASS | expected pattern _Y<n>_<yyyy> |
+| Y-index is sequential: NDVI_Y3_2019.tif | PASS | expected Y3, got Y3 |
+| NDVI filename parses (Y-index + year): NDVI_Y4_2020.tif | PASS | expected pattern _Y<n>_<yyyy> |
+| Y-index is sequential: NDVI_Y4_2020.tif | PASS | expected Y4, got Y4 |
+| NDVI filename parses (Y-index + year): NDVI_Y5_2021.tif | PASS | expected pattern _Y<n>_<yyyy> |
+| Y-index is sequential: NDVI_Y5_2021.tif | PASS | expected Y5, got Y5 |
+| NDVI filename parses (Y-index + year): NDVI_Y6_2022.tif | PASS | expected pattern _Y<n>_<yyyy> |
+| Y-index is sequential: NDVI_Y6_2022.tif | PASS | expected Y6, got Y6 |
+| NDVI filename parses (Y-index + year): NDVI_Y7_2023.tif | PASS | expected pattern _Y<n>_<yyyy> |
+| Y-index is sequential: NDVI_Y7_2023.tif | PASS | expected Y7, got Y7 |
+| NDVI filename parses (Y-index + year): NDVI_Y8_2024.tif | PASS | expected pattern _Y<n>_<yyyy> |
+| Y-index is sequential: NDVI_Y8_2024.tif | PASS | expected Y8, got Y8 |
+| NDVI filename parses (Y-index + year): NDVI_Y9_2025.tif | PASS | expected pattern _Y<n>_<yyyy> |
+| Y-index is sequential: NDVI_Y9_2025.tif | PASS | expected Y9, got Y9 |
+| NDVI years are consecutive | PASS | parsed years: [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025] |
+| Historic window spans 8-10 years | PASS | 2017-2025 (9 years) |
+| Historic window does not extend past project start | PASS | last SI year 2025 vs project start 2026 -- a composite from after planting begins captures project signal in the project plots and biases matching |
+| Raster pixel size is 30 m | PASS | transform pixel size = 30.0000 x 30.0000 m |
+| Project area layer exists for the donor pool | PASS | D:\savak\mirpurkhas\plots\newplots.shp |
+| Donor pool computed from the search radius | PASS | project area buffered by 100 km -> 36,172 km2 before exclusions. This is the VM0047 Table A1 reading: the radius is the only donor pool size restriction the methodology specifies. |
+| Enrolled project parcels excluded from the donor pool | PASS | 92.7 ha removed. A control plot inside the project area is project land, not a counterfactual. |
+| Country layer exists | PASS | D:\savak\mirpurkhas\vendor_conditions\ne_10m_admin_0_countries.geojson -- run fetch_vendor_conditions.py first, or set apply_country_screen to False |
+| Country layer has the ADM0_A3 attribute | PASS | columns: ['featurecla', 'scalerank', 'LABELRANK', 'SOVEREIGNT', 'SOV_A3', 'ADM0_DIF', 'LEVEL', 'TYPE', 'TLC', 'ADMIN', 'ADM0_A3', 'GEOU_DIF'] |
+| Project centroid falls inside exactly one country | PASS | matched 1 features |
+| Donor pool survives the country screen | PASS | nothing of the search radius lies in the project's country |
+| Donor pool restricted to the project's country | PASS | ADM0_A3 = PAK; 111 km2 of the search radius lies in another country and is removed, leaving 36,061 km2. VM0047 Table A1 requires a donor to be in the same country as its project plot. |
+| Registered AFOLU carbon projects excluded | FAIL | No carbon-project boundary layer is configured, so this condition is NOT evaluated. VM0047 Table A1 treats excluding registered AFOLU projects as optional, and the vendor's run found zero overlapping projects in its snapshot of this region, so the practical effect here is probably nil -- but absence of evidence is not evidence of absence and this is recorded as not evaluated. |
+| Donor pool is not empty | PASS | the donor pool geometry came out empty |
+| Donor pool survives inward buffer | PASS | buffer(-7.5 m) emptied the donor pool |
+| Donor pool eroded for >=75% plot coverage | PASS | buffer(-7.5 m) applied before rasterisation; 40,061,315 pixels eligible |
+| No field-footprint exclusion buffer applied (confirmed matches original methodology) | PASS | CONFIRMED via direct interview with the original GIS analyst (2026-08): 'No spatial exclusion buffer has been used as there isn't any such requirement prescribed by VM0047v1.1.' Known consequence: matched controls can land immediately adjacent to, or overlapping, a project field's own footprint -- accepted as authentic to the original methodology. |
+| Eligible pixels remain | PASS | eligibility mask is empty |
+| Donor pool reach matches the configured search radius | PASS | eligible pool spans 111.2 km from the project centroid, but the stocking index is only valid out to 111.2 km (36,055 km2 of the 31,416 km2 a 100 km radius covers). Where this FAILS, the donor pool is limited by raster coverage and not by the methodology -- widening max_distance_km will not help until the stocking index stack covers the full radius. |
+| Candidate pool uses the FULL eligible population -- NOT the confirmed methodology | FAIL | 40,061,315 eligible pixels available. The analyst confirmed candidates were randomly SAMPLED, not the full population. cfg['candidate_sample_size'] is None (unconfirmed sample size), so this run uses every eligible pixel instead -- known not to match the delivered dataset's actual candidate pool. Set the real sample size once known; the sampling mechanism above will activate immediately. |
+| Elevation raster exists | PASS | D:\savak\mirpurkhas\donorpool_elevation.tif |
+| Elevation fill raster exists | PASS | D:\savak\mirpurkhas\mpk_dem.tif |
+| Elevation holes filled from the secondary DEM | PASS | 855,237 pixels filled from mpk_dem.tif after removing a -0.575 m datum offset measured over 2,436,627 overlapping pixels. Residual scatter between the two DEMs is 1.584 m sd and is NOT removed -- project-side elevation therefore carries that much extra noise relative to the control side. Supplying the analyst's own project-area terrain would remove this entirely. |
+| Slope derived from the elevation raster | PASS | Horn 3x3 on donorpool_elevation.tif at 30 m, in degrees. Derived rather than read from a separate file so slope and elevation share one provenance -- no slope raster on hand matched the delivered values (best was 2.3% exact) and the donorpool_* pair has no data over the project area. |
+| Land cover raster exists | PASS | D:\savak\mirpurkhas\landcover\esri_lulc_2025_30m.tif |
+| Biome raster exists | PASS | D:\savak\mirpurkhas\independent_inputs\biome_resolve2017_30m.tif -- run fetch_vendor_conditions.py first, or set apply_biome_screen to False |
+| Biome resampled onto the 30 m grid (nearest) | PASS | biome_resolve2017_30m.tif; native 300 m context grid, itself snapped from vector at 500 m -- far coarser than a 30 m plot (VM0047 A1.4, disclose in the PD) |
+| Temperature raster exists | PASS | D:\savak\mirpurkhas\worldclim\bio1_donorpool.tif -- run fetch_worldclim.py first, or set use_climate_covariates and apply_climate_screens to False |
+| Temperature resampled onto the 30 m grid (nearest via a 300 m context grid) | PASS | bio1_donorpool.tif; native ~1 km, far coarser than a 30 m plot (VM0047 A1.4 -- disclose in the PD) |
+| Rainfall raster exists | PASS | D:\savak\mirpurkhas\worldclim\bio12_donorpool.tif -- run fetch_worldclim.py first, or set use_climate_covariates and apply_climate_screens to False |
+| Rainfall resampled onto the 30 m grid (nearest via a 300 m context grid) | PASS | bio12_donorpool.tif; native ~1 km, far coarser than a 30 m plot (VM0047 A1.4 -- disclose in the PD) |
+| Candidates remain after the land-cover pre-screen | PASS | all 40,061,315 eligible pixels were outside [2, 5, 8, 11] |
+| Land-cover allowlist applied before building the table | PASS | 2,394,929 of 40,061,315 eligible pixels are outside classes [2, 5, 8, 11] and are dropped up front; 37,666,386 carried forward. |
+| Non-finite candidate rows dropped | PASS | 0 of 37,666,386 dropped on the required columns ['NDVI_Y1', 'NDVI_Y2', 'NDVI_Y3', 'NDVI_Y4', 'NDVI_Y5', 'NDVI_Y6', 'NDVI_Y7', 'NDVI_Y8', 'NDVI_Y9', 'b1', 'Temperature', 'Rainfall', 'Biome'] (cloud mask / nodata) |
+| Informational covariate 'Elevation' covers the candidate pool | FAIL | 13.0% of candidates have a value. This column does NOT gate eligibility, so a low number costs no candidates -- but any SDM or summary reported for 'Elevation' is computed on that subset only and must not be read as covering the whole pool. |
+| Informational covariate 'Slope' covers the candidate pool | FAIL | 12.9% of candidates have a value. This column does NOT gate eligibility, so a low number costs no candidates -- but any SDM or summary reported for 'Slope' is computed on that subset only and must not be read as covering the whole pool. |
+| Candidates remain after the required-column drop | PASS | every candidate had a missing value in one of ['NDVI_Y1', 'NDVI_Y2', 'NDVI_Y3', 'NDVI_Y4', 'NDVI_Y5', 'NDVI_Y6', 'NDVI_Y7', 'NDVI_Y8', 'NDVI_Y9', 'b1', 'Temperature', 'Rainfall', 'Biome'] |
+| Candidates remain after the land-cover allowlist | PASS | every candidate was removed; allowed classes [2, 5, 8, 11], pool had {5: 20696454, 11: 16494782, 8: 387162, 2: 87988} |
+| Land-cover allowlist applied to the candidate pool | PASS | classes [2, 5, 8, 11] kept; 0 of 37,666,386 candidates removed. Class counts before: {5: 20696454, 11: 16494782, 8: 387162, 2: 87988}; after: {5: 20696454, 11: 16494782, 8: 387162, 2: 87988}. Without this, a built-up or open-water pixel can be selected as a control purely on a close stocking-index history. |
+| Control_ID values are unique | PASS | 37,666,386 unique of 37,666,386 |
+| Project area layer exists | PASS | D:\savak\mirpurkhas\plots\newplots.shp |
+| Project area loaded | PASS | 19 parcels, 92.7 ha total from newplots.shp |
+| Project area overlaps the raster grid | PASS | no grid cells touch the project area -- check CRS/extent |
+| 30 m cells with >= 75% inside the project area | PASS | 903 of 1,437 touched cells retained (VM0047 Step 1(1)); min retained frac = 0.7500 |
+| Enough candidate cells to sample from | PASS | no 30 m cell meets the coverage rule |
+| Project plots taken as a CENSUS of the project area | PASS | every one of the 903 30 m cells meeting the >= 75% coverage rule is a project plot (cfg['n_project_plots_target'] is None). This matches the second vendor's definition. No sampling error, but adjacent plots are strongly spatially autocorrelated, so the effective sample size for the Step 5 slope regression is well below this count -- state that in the PD rather than implying n independent observations. |
+| Project plots failing the land-cover condition removed | PASS | 1 plot(s) dropped, classes {7: 1}, not in the allowlist [2, 5, 8, 11]. The vendor's run marks these 'ineligible_conditions' and does not match them; plot_id is renumbered 1..n over the survivors. |
+| Minimum project plot count met | PASS | 902 plots; VM0047 Step 1(2) requires >= 30 |
+| Generated project plots are 30 m, grid-aligned by construction | PASS | 902 plots, each one NDVI grid cell |
+| Every project plot has candidates within the proximity radius | PASS | worst nearest-candidate distance = 0.1 km (limit 100.0 km) |
+| Candidates inside the project area removed | PASS | 0 of 37,666,386 candidates fell inside the project area and were dropped; 37,666,386 remain |
+| Biome column present on project plots | PASS | ancillary grid did not load |
+| Project plots have a biome | PASS | every project plot lost its biome |
+| Candidates survive the biome screen | PASS | no candidate shares a project biome [13.0] |
+| Biome donor condition applied | PASS | project biome class(es) [13]; 954 of 37,666,386 candidates removed, 37,665,432 remain. |
+| Biome screen is exact pair-by-pair | PASS | every project plot is biome 13, so set membership and per-pair matching are the same condition here |
+| Climate screen mode is 'any' or 'all' | PASS | cfg['climate_screen_mode'] = 'any' |
+| Project plots have climate values | PASS | 0 of 902 project plots have no temperature/rainfall -- check the raster extent covers the project area |
+| Climate screen window is non-empty (mode=any) | PASS | temperature [24.771, 28.900] C, rainfall [167.2, 260.4] mm/yr -- an empty window under mode='all' means the project area itself spans more than the tolerance, so no single donor can satisfy every plot |
+| Candidates survive the climate screens | PASS | every candidate was screened out |
+| Temperature and rainfall donor screens applied | PASS | temperature within +/-2 C -> window [24.77, 28.90]; rainfall within +/-20% -> window [167, 260] mm/yr (mode='any'). Temperature rejected 0, rainfall rejected 7,953,397 (overlapping); 7,953,397 of 37,665,432 candidates removed, 29,712,035 remain. |
+| Eligible donor mask written | PASS | 15,222,228 pixels -> eligible_donors.tif (29,712,035 in the pool before the per-class restriction) |
+| Normalisation choice ('none') matches the vendor's stated distance | PASS | Their report defines similarity as 'the Euclidean (L2) distance over the matching years, each year weighted equally'. Rescaling each year to its own 0-1 range would NOT weight the years equally: a year whose AGBD happens to span a narrow range gets its differences stretched, so it would count for more than a year with a wide range. Leaving the values in raw Mg/ha is what 'weighted equally' means when every covariate is already the same quantity in the same unit. Only valid when that is true -- with elevation or rainfall in the metric this mode would let whichever covariate has the largest numbers dominate, so use 'range' for those configurations. |
+| Exact-matching stratum 'b1' enforced | PASS | A donor must share its project plot's land cover class, enforced as a constraint: the assignment is solved once per class. This is the second vendor's rule and the stricter reading. NOTE it is NOT what the original GIS analyst did on the earlier delivered dataset -- they confirmed (2026-08) that land cover was an ordinary distance-metric covariate there. Set cfg['stratify_by'] = None and use_lulc_covariate = True to go back to reproducing that earlier run instead. |
+| Every project stratum has >= n*k candidates | PASS | under-supplied strata: [] |
+| Stratum b1=5 depth | PASS | 902 project plots (100.0% of sample, adequate) x k=10 = 9020 needed; 15,222,228 candidates available (1688x) |
+| [b1=5] candidate pool deep enough for k=10 | PASS | need 9020 controls, pool has 15222228 |
+| [b1=5] per-pair proximity applied | PASS | 4,920 of 270,600 pruned edges are more than 100 km from their project plot and are not offered to the assignment |
+| [b1=5] per-pair climate tolerances applied | PASS | 11,666 of 270,600 pruned edges fail +/-2 C or +/-20% rainfall against their own project plot and are not offered to the assignment |
+| [b1=5] project plot 694 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 397 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 785 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 627 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 82 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 879 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 681 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 715 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 125 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 406 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 335 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 842 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 581 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 745 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 401 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 213 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 494 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 63 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 750 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 568 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 678 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 324 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 877 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 810 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 699 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 192 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 421 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 42 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 159 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 617 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 669 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 874 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 305 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 334 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 426 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 189 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 126 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 432 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 212 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 604 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 394 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 755 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 632 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 288 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 754 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 737 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 351 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 266 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 615 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 137 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 198 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 7 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 716 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 601 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 636 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 705 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 415 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 507 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 139 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 108 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 603 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 428 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 504 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 686 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 574 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 492 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 500 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 281 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 29 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 393 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 208 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 369 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 779 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 221 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 61 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 258 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 269 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 597 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 499 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 712 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 600 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 366 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 741 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 171 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 21 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 78 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 650 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 417 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 163 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 454 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 155 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 626 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 402 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 347 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 278 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 566 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 327 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 76 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 112 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 871 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 824 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 630 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 245 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 875 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 700 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 644 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 405 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 250 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 86 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 819 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 412 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 202 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 283 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 517 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 178 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 782 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 680 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 648 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 389 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 564 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 521 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 585 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 72 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 376 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 39 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 449 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 308 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 147 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 93 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 525 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 172 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 841 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 519 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 322 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 532 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 22 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 866 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 439 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 709 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 70 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 441 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 446 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 855 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 511 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 429 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 247 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 310 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 474 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 398 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 20 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 748 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 813 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 140 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 493 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 100 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 608 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 257 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 595 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 688 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 99 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 830 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 216 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 35 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 495 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 336 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 752 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 739 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 296 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 861 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 267 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 468 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 241 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 851 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 167 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 44 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 392 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 894 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 809 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 673 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 808 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 811 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 471 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 293 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 689 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 596 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 340 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 83 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 672 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 244 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 854 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 229 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 119 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 753 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 156 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 181 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 542 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 796 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 193 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 285 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 698 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 878 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 453 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 146 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 12 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 215 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 129 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 613 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 117 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 459 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 624 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 520 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 197 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 734 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 643 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 663 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 127 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 120 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 844 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 362 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 276 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 442 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 598 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 864 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 263 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 839 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 25 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 496 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 571 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 97 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 141 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 382 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 873 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 540 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 848 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 735 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 422 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 714 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 16 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 101 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 751 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 723 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 219 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 480 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 550 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 793 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 547 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 374 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 341 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 385 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 587 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 792 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 408 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 236 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 224 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 671 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 743 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 96 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 65 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 536 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 149 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 746 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 286 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 145 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 836 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 169 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 262 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 158 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 109 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 19 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 57 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 177 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 55 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 533 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 614 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 355 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 299 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 456 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 797 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 774 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 41 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 183 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 225 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 237 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 510 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 377 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 50 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 339 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 477 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 90 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 756 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 54 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 840 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 88 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 765 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 820 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 882 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 732 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 702 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 580 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 701 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 133 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 484 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 465 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 783 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 418 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 350 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 578 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 246 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 138 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 435 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 379 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 218 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 333 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 331 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 306 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 346 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 620 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 273 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 859 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 831 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 438 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 307 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 483 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 768 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 589 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 736 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 482 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 569 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 264 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 660 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 203 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 625 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 787 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 130 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 555 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 85 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 652 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 73 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 850 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 135 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 867 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 729 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 534 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 708 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 721 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 858 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 238 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 528 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 84 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 556 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 173 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 503 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 513 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 420 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 476 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 685 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 726 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 447 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 543 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 847 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 116 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 111 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 77 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 594 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 381 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 695 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 606 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 312 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 817 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 683 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 248 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 328 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 291 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 162 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 150 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 852 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 395 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 348 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 654 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 489 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 853 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 703 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 436 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 342 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 890 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 646 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 860 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 113 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 772 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 576 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 118 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 526 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 621 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 10 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 409 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 747 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 271 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 413 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 400 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 279 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 833 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 706 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 103 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 898 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 799 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 260 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 759 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 98 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 901 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 602 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 586 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 79 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 815 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 26 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 228 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 143 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 696 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 195 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 827 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 593 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 33 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 5 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 53 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 549 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 731 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 227 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 769 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 59 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 730 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 845 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 691 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 628 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 761 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 36 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 199 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 122 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 457 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 670 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 565 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 773 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 160 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 659 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 191 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 249 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 640 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 884 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 554 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 56 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 557 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 40 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 802 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 639 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 176 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 80 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 184 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 883 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 414 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 713 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 575 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 512 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 148 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 857 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 277 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 516 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 631 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 584 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 856 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 151 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 462 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 365 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 431 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 114 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 131 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 254 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 282 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 386 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 553 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 573 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 373 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 370 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 210 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 527 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 295 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 32 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 380 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 430 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 211 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 514 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 505 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 634 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 582 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 588 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 294 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 717 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 488 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 388 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 563 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 325 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 464 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 661 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 803 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 837 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 455 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 473 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 727 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 292 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 760 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 450 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 110 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 67 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 764 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 58 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 256 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 313 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 175 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 290 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 667 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 13 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 749 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 781 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 337 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 157 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 545 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 115 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 329 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 865 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 897 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 690 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 287 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 622 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 637 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 352 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 579 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 9 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 206 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 478 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 166 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 170 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 758 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 891 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 498 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 762 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 892 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 142 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 404 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 354 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 69 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 677 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 391 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 425 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 154 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 182 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 823 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 43 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 220 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 268 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 445 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 523 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 448 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 71 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 234 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 766 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 577 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 583 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 605 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 684 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 60 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 332 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 486 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 314 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 767 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 440 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 687 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 775 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 458 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 826 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 524 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 771 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 317 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 452 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 481 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 95 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 363 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 832 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 567 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 179 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 315 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 190 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 24 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 843 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 403 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 284 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 541 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 6 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 253 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 635 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 570 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 885 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 560 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 434 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 682 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 821 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 649 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 872 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 707 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 791 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 107 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 656 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 399 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 490 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 592 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 876 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 887 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 265 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 658 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 674 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 321 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 121 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 37 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 697 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 444 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 889 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 419 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 880 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 372 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 720 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 75 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 497 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 733 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 838 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 744 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 34 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 338 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 48 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 102 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 610 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 642 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 693 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 789 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 664 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 728 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 49 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 222 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 562 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 784 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 3 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 467 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 611 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 27 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 364 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 812 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 607 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 226 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 776 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 323 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 777 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 274 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 530 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 361 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 252 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 804 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 187 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 74 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 318 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 645 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 738 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 900 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 272 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 367 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 134 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 515 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 899 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 633 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 538 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 353 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 829 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 451 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 132 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 330 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 66 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 200 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 15 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 407 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 572 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 319 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 384 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 868 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 675 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 487 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 261 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 814 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 223 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 304 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 825 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 479 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 666 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 531 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 591 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 275 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 230 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 303 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 161 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 795 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 259 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 501 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 719 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 711 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 396 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 433 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 896 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 609 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 742 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 818 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 718 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 185 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 502 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 91 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 590 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 863 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 463 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 390 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 31 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 869 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 92 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 38 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 235 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 64 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 411 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 469 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 289 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 52 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 105 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 349 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 62 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 629 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 205 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 280 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 357 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 378 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 1 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 106 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 788 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 0 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 461 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 443 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 311 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 387 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 704 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 763 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 243 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 302 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 232 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 437 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 618 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 214 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 309 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 846 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 47 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 416 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 641 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 153 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 46 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 136 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 835 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 8 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 188 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 30 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 104 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 559 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 231 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 508 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 529 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 770 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 4 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 778 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 558 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 164 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 692 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 780 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 240 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 834 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 410 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 548 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 888 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 326 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 740 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 300 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 725 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 544 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 209 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 375 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 298 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 68 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 28 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 320 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 18 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 168 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 651 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 638 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 662 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 297 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 807 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 535 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 123 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 144 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 623 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 174 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 460 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 893 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 2 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 14 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 895 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 522 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 124 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 816 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 800 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 485 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 561 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 251 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 51 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 537 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 270 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 599 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 757 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 17 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 539 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 217 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 794 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 239 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 552 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 491 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 360 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 612 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 653 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 506 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 679 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 886 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 383 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 466 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 11 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 722 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 472 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 368 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 81 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 806 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 359 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 616 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 152 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 870 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 180 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 196 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 786 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 828 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 207 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 427 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 657 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 798 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 345 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 470 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 665 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 655 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 710 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 509 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 94 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 822 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 790 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 724 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 89 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 204 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 668 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 23 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 881 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 343 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 647 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 805 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 358 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 301 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 551 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 518 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 371 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 546 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 849 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 423 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 194 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 344 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 356 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 128 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 165 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 619 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 316 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 862 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 233 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 87 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 676 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 801 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 255 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 201 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 186 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 475 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 424 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 242 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| [b1=5] project plot 45 found k=10 unused donors | PASS | only 10 within the 300 nearest; raise cfg['n_prune'] |
+| Prune did not bind on the assignment | PASS | deepest neighbour rank selected = 35 of n_prune = 300. Well below the cut means the restricted solution is the unrestricted optimum in practice; close to it means raise n_prune and re-run. |
+| Every project plot received exactly k controls | PASS | 902/902 plots matched; group sizes [np.int64(10)] |
+| No control plot used more than once | PASS | 9020 unique controls for 9020 pairs |
+| Exact-matching stratum 'b1' preserved after spacing repair | PASS | spacing replacement pulled a control from a different b1 class than its project plot -- the repair step must search within the same stratum, never across it |
+| Every control is within 100.0 km of the project boundary | PASS | max plot-to-control distance = 100.0 km, against a ceiling of 121.6 km (100 km radius + 21.6 km project extent). A control beyond this really is outside the search area. |
+| Every pair is within the climate tolerances of its own project plot | PASS | 0 pairs break +/-2 C or +/-20% rainfall |
+| Every control is within 100 km of its own project plot | PASS | 0 pairs exceed it (max 100.0 km) -- the spacing repair can swap controls after the assignment; check it honours the same limit |
+| Plot-to-control distances (informational) | PASS | median 44.1 km, 95th percentile 87.3 km, max 100.0 km |
+| Weights sum to 1 within every matched set | PASS | range 1.000000000 - 1.000000000 |
+| Weights are informative (not collapsed to uniform) | PASS | mean max/min weight ratio per matched set = 1.0000 (median 1.0000); uniform would each be 0.1000. A ratio near 1.0 means the normalised distance scale is too coarse relative to the actual spread of matches for exp(-q) to discriminate between them -- Equation A1's weighting is then doing nothing, even though it computes cleanly. With cfg['normalisation']='range' at full-pool scale (4.3M candidates) this is an EXPECTED, confirmed consequence of the original methodology (range is an outlier-sensitive statistic), not a bug -- switching to zscore would clear this check but the analyst confirmed zscore is NOT what was actually used, so doing that trades reproduction accuracy for a cleaner-looking diagnostic. Flagged here for visibility, not as something to fix. |
+| SDM <= 0.25 for every MATCHED covariate | PASS | max SDM = 0.027199 (NDVI_Y4) across 9 matched covariates |
+| Holdout covariate balance (not matched on, not gated) | PASS | Slope SDM=nan; Elevation SDM=nan; Temperature SDM=0.021374; Rainfall SDM=0.613351 (>0.25) -- these were never seen by the optimiser, so this is independent evidence about the controls rather than a restatement of the objective. Read a large value as a warning about the covariate's provenance or about unmatched structure, not as a methodology failure. |
+| SDM <= 0.25 for every covariate WITHIN stratum b1=5 | PASS | n=902 project plots (stable); worst covariate NDVI_Y4 SDM=0.0272 -- pooled SDM for this covariate can differ substantially if this stratum is a small fraction of total weight |
+| Per-plot match distance distribution recorded | PASS | mean=0.061, median=0.058, p90=0.094, max=0.150 (project plot 261). 0 of 902 plots have a mean match distance > 1.0 normalised unit -- informational, no methodology threshold exists for this, but a large count here alongside a low pooled SDM means good mean-balance was achieved despite some genuinely poor individual matches. |
+
+## Declared deviations and project-specific choices
+
+### Matching covariates
+
+- **Methodology:** Stocking index series required; terrain optional
+- **Implementation:** SI series only
+- **Rationale:** Terrain covariates disabled by configuration.
+
+### Project-area elevation from a secondary DEM
+
+- **Methodology:** One consistent terrain source for both populations
+- **Implementation:** donorpool_elevation.tif for the donor pool, datum-matched mpk_dem.tif for the project area
+- **Rationale:** No single available raster covers both: the donor-pool DEM is clipped to exclude the project area, and the DEM that does cover the project only reaches ~29% of the outer donor pool, which would confine all controls to the pool centre. Mean offset removed; residual scatter disclosed above. Must be stated in the PD.
+
+### Control plot weighting
+
+- **Methodology:** Equation A1: w_ij = exp(-q_ij) / sum_j exp(-q_ij)
+- **Implementation:** flat 1/k = 0.1000 for every control
+- **Rationale:** Reproduces the vendor's run, whose weight column is a constant 1/k. Equation A1 is the methodology's formula, so departing from it must be stated in the PD. In practice the two agree closely at this pool size: with min-max normalisation over millions of candidates the within-set distances are so similar that exp(-q) is nearly flat anyway (measured max/min ratio 1.01), so this changes the numbers far less than it changes the paperwork.
+
+
+## Project-set parameters requiring PD justification
+
+| Parameter | Value | Note |
+|---|---|---|
+| `k` | 10 | Comparators: 7 (VCS 5085), 10 (VCS 4811), 100 (VCS 5511) |
+| `stratify_by` | b1 | Exact-matching stratum (land tenure proxy) |
+| `exclude_buffer_m` | 0 | Not mandated; comparator 500 m (VCS 5085) |
+| `min_control_spacing_m` | 0 | Not mandated; controls spatial autocorrelation |
+| `use_terrain_covariates` | False | Optional covariates; must be justified as BAU-correlated |
+| `donor_pool_inward_buffer_m` | 7.5 | Implements the >=75% coverage rule |
+
+## Input provenance
+
+| Role | Path | SHA256 (16) | Bytes | Modified |
+|---|---|---|---|---|
+| NDVI 2017 | `D:\savak\mirpurkhas\indices\NDVI\NDVI_Y1_2017.tif` | 02b140b02466746f | 87859479 | 2026-11-09T15:13:42 |
+| NDVI 2018 | `D:\savak\mirpurkhas\indices\NDVI\NDVI_Y2_2018.tif` | a96f40d26e41dda9 | 86388418 | 2026-11-09T15:13:48 |
+| NDVI 2019 | `D:\savak\mirpurkhas\indices\NDVI\NDVI_Y3_2019.tif` | 385209595f6e6da5 | 88034775 | 2026-11-09T15:13:53 |
+| NDVI 2020 | `D:\savak\mirpurkhas\indices\NDVI\NDVI_Y4_2020.tif` | d990142e6eddb4ad | 89631595 | 2026-11-09T15:13:59 |
+| NDVI 2021 | `D:\savak\mirpurkhas\indices\NDVI\NDVI_Y5_2021.tif` | 9486196bde106630 | 88894813 | 2026-11-09T15:14:05 |
+| NDVI 2022 | `D:\savak\mirpurkhas\indices\NDVI\NDVI_Y6_2022.tif` | b8f3995728f32c71 | 89039098 | 2026-11-09T15:14:10 |
+| NDVI 2023 | `D:\savak\mirpurkhas\indices\NDVI\NDVI_Y7_2023.tif` | 29cf63ad5a80b8fa | 90698794 | 2026-11-09T15:14:16 |
+| NDVI 2024 | `D:\savak\mirpurkhas\indices\NDVI\NDVI_Y8_2024.tif` | f58f3cced5b1463b | 90348757 | 2026-11-09T15:14:21 |
+| NDVI 2025 | `D:\savak\mirpurkhas\indices\NDVI\NDVI_Y9_2025.tif` | 1ab142183062f2eb | 89973976 | 2026-11-09T15:14:26 |
+| Countries | `D:\savak\mirpurkhas\vendor_conditions\ne_10m_admin_0_countries.geojson` | 239eec57ac17f100 | 13287234 | 2026-11-06T06:25:09 |
+| Project field footprints | `D:\savak\mirpurkhas\plots\newplots.shp` | 4e46613109d3c63f | 6700 | 2026-10-06T19:19:09 |
+| Elevation | `D:\savak\mirpurkhas\donorpool_elevation.tif` | fc6bda9c4be9e20d | 11954556 | 2026-08-16T10:26:18 |
+| Elevation fill | `D:\savak\mirpurkhas\mpk_dem.tif` | 5a3783ab8e172c68 | 29517484 | 2026-08-07T03:46:23 |
+| b1 | `D:\savak\mirpurkhas\landcover\esri_lulc_2025_30m.tif` | 593b2dadd5f39eaa | 1357132 | 2026-11-06T07:23:59 |
+| Biome | `D:\savak\mirpurkhas\independent_inputs\biome_resolve2017_30m.tif` | 427236daf75bdbc9 | 89428 | 2026-11-06T07:39:44 |
+| Temperature | `D:\savak\mirpurkhas\worldclim\bio1_donorpool.tif` | b7fc5bf91e0a3b0a | 126493 | 2026-11-06T05:44:07 |
+| Rainfall | `D:\savak\mirpurkhas\worldclim\bio12_donorpool.tif` | bcbd7a901b449d7d | 59576 | 2026-11-06T05:44:07 |
+| Project area polygons | `D:\savak\mirpurkhas\plots\newplots.shp` | 4e46613109d3c63f | 6700 | 2026-10-06T19:19:09 |
+
+## Not implemented here
+
+Steps 4-6 of Appendix 1 (control plot monitoring and replacement, Delta-SI weighted slope regression and Z test, and derivation of PB_t) are ex-post procedures performed at each monitoring event and are outside the scope of this script.

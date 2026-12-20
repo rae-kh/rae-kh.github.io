@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SilvaGrid · Tree planting &amp; carbon planner</title>
+
+  <!-- Inter, as on the Savak platform -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+
+  <!-- HTML5 Feature 1: Manifest for PWA capability -->
+  <meta name="description" content="SilvaGrid: plan tree planting on farms in Mirpurkhas and estimate the carbon credits (VM0047)" />
+  <meta name="theme-color" content="#ffffff" />
+
+  <!-- jQuery 3.7 — used for AJAX calls, WMS XML parsing, DOM utilities -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+          integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+          crossorigin="anonymous"></script>
+  <script type="module" crossorigin src="/sem7proj/assets/index-CY7BU7_W.js"></script>
+  <link rel="stylesheet" crossorigin href="/sem7proj/assets/index-BpUQQwOu.css">
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- HTML5 Feature 2: Geolocation + File API via inline script before React boots -->
+  <script>
+    // Expose geolocation helper globally (used by MapView)
+    window.geoLocate = function(onSuccess, onError) {
+      if (!navigator.geolocation) { onError('Geolocation not supported'); return; }
+      navigator.geolocation.getCurrentPosition(
+        pos => onSuccess(pos.coords.latitude, pos.coords.longitude),
+        err => onError(err.message),
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    };
+
+    // HTML5 Feature 3: localStorage — persist layer preferences
+    window.layerPrefs = {
+      save: function(key, val) {
+        try { localStorage.setItem('silvagrid_' + key, JSON.stringify(val)); } catch(e) {}
+      },
+      load: function(key, def) {
+        try {
+          var v = localStorage.getItem('silvagrid_' + key);
+          return v ? JSON.parse(v) : def;
+        } catch(e) { return def; }
+      }
+    };
+
+
+  </script>
+
+</body>
+</html>

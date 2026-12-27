@@ -1124,11 +1124,37 @@ turn(528+X,450,-pi/2,()=>{
  box(u,v,6,6,1,0x816037,21,0,cyl);box(u,v,.9,.9,12,steel,21,0,cyl)
 })
 end()
+const lateAdds=[[sets[sets.length-1],.62]]
+
+// The drawing room's garden doorway exists in the wall but never got a leaf,
+// so it reads as a hole. Hung open against the return wall, clear of the way through.
+begin(0,'site')
+;(function(){
+ const wood=0x8a5f39,panel=0x744c2c,hz=590.74,hx=294.96,a=-pi/2-1.15,W=40.5
+ const dx=Math.cos(a),dz=Math.sin(a),px=-Math.sin(a),pz=Math.cos(a)
+ const cx=hx+dx*W/2,cz=hz+dz*W/2
+ box(cx,cz,W,1.9,86,wood,1,a)                      // leaf
+ box(cx,cz,W,2.3,2.4,panel,1,a)                    // kick rail
+ box(cx,cz,W,2.3,2.4,panel,84.6,a)                 // head rail
+ for(const u of [-1,1])                            // two recessed panels
+  box(cx+dx*u*9.6,cz+dz*u*9.6,17.5,2.35,34,panel,10,a)
+ for(const u of [-1,1])
+  box(cx+dx*u*9.6,cz+dz*u*9.6,17.5,2.35,28,panel,50,a)
+ const kx=hx+dx*(W-4.6),kz=hz+dz*(W-4.6)           // handle both sides
+ for(const s of [-1,1]){
+  box(kx+px*s*1.7,kz+pz*s*1.7,1.5,1.5,8.5,0x3b4044,33,0,cyl)
+  box(kx+px*s*2.6,kz+pz*s*2.6,1.1,1.1,1.1,0x3b4044,40,0,cyl)}
+ for(const y of [12,74])                            // hinges
+  box(hx+dx*1.2+px*1.1,hz+dz*1.2+pz*1.1,1.5,1.5,5,0x6d6a63,y,0,cyl)
+})()
+end()
+lateAdds.push([sets[sets.length-1],.6])
+
 // nothing added this late has baked lighting, so shade it by hand to sit with the room
-for(const o of sets[sets.length-1].children){
+for(const [g,k] of lateAdds) for(const o of g.children){
  const c=o.geometry.getAttribute('color')
  if(!c)continue
- for(let i=0;i<c.count;i++)c.setXYZ(i,c.getX(i)*.62,c.getY(i)*.62,c.getZ(i)*.62)
+ for(let i=0;i<c.count;i++)c.setXYZ(i,c.getX(i)*k,c.getY(i)*k,c.getZ(i)*k)
  c.needsUpdate=true}
 finishLighting()
 tex.bake.flipY=false;tex.bake.colorSpace=T.NoColorSpace;tex.bake.generateMipmaps=false;tex.bake.minFilter=T.LinearFilter;tex.bake.magFilter=T.LinearFilter

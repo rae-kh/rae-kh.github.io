@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>New Home · Skylar</title>
-<meta name="walkthrough-build" content="Skylar 14 · incorporates d99c163 layout and 0fb32de pet controls">
+<meta name="walkthrough-build" content="Skylar & Felix 18 · incorporates d99c163 layout and 0fb32de pet controls">
 <meta name="robots" content="noindex, nofollow">
 <meta name="claude:search" content="An interactive 3D walkthrough of New Home. You start outside at the front gate, walk up to the door and make your way in, then move around the ground floor, first floor and roof level on foot or jump straight to any room. It includes a floor plan with a measuring tool, an adjustable eye height and a focus mode. Think of it as a first-person virtual house tour or architectural model viewer.">
 <style>
@@ -47,13 +47,34 @@ nav,aside{padding:3px;gap:1px}
 #catBar{display:none}body.watchCat #catBar{display:flex;gap:6px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(15px + var(--lift,0px) + var(--chrome,0px));z-index:100;background:#fffcf3f5;border-radius:16px;padding:6px;box-shadow:0 4px 18px #0003;white-space:nowrap}
 #catBar select{font:inherit;color:#20392f;background:transparent;border:0;padding:8px}body.watchCat>:is(nav,aside,footer,button,#tools,#pad,#hint,#sight,#pins,#flight,#flights,#stairsUI){display:none!important}
 #stroke{background:#f8dcd2;color:#653229}
-#stroke.active{background:#a14b55;color:white}
+body.felixView #catAction,body.felixView #stroke{display:none}body.felixView #catBar:before{content:attr(data-location);padding:0 12px}#stroke.active{background:#a14b55;color:white}
 @media(max-width:490px){body.watchCat #catBar{width:min(94vw,340px);flex-wrap:wrap;justify-content:center}#catBar select{width:100%;text-align:center}#catBar button{flex:1;padding:10px 6px}}
 #catLaunch{display:flex;gap:4px;margin:8px 0}#catLaunch button{flex:1}
 </style>
-<div id=catBar><select id=catAction aria-label="Skylar’s activity" onchange="pet.command(this.value)">
-<option value=auto>Room activities</option><option value=nap>Sofa nap</option><option value=fridge>Fridge perch</option><option value=up>Run upstairs</option><option value=down>Run downstairs</option><option value=follow>Follow me</option><option value=tree>Climb cat tree</option><option value=cubby>Hide in cubby</option></select><button id=stroke onclick="pet.stroke()">♡ Pet Skylar</button><button class=on onclick="pet.view(false)">Back to walk</button></div>
-<div id=help hidden><b>Skylar</b><div id=catLaunch><button class=on onclick="pet.view(true)">Watch Skylar</button><button onclick="if(!walk)jump(5);pet.command('follow');help.hidden=true;tell('Look behind you')">Follow me</button><button onclick="pet.command('auto');help.hidden=true">Auto</button></div><b>Camera</b><select id=sourceHeight onchange="heightMode()" aria-label="Height type"><option value=body>My full height</option><option value=eye>Measured eye height</option></select><label>Height <output id=eyeOut></output><input id=heightDial type=range min=36 max=86 step=.5 value=63.5 oninput="optics()"></label><span id=effective></span><label>View angle · long side <output id=angleOut></output><input id=angleDial type=range min=55 max=120 value=88 oninput="optics()"></label><p><label><input id=lineDial type=checkbox onchange="dirty=true"> Show eye line</label></p><div id=liftRow><label>Control height <output id=liftOut></output><input id=liftDial type=range min=0 max=160 step=2 value=0 oninput="setLift(+this.value)"></label></div><button class=on onclick="levelView();help.hidden=true">Look straight ahead</button><button class=on onclick="help.hidden=true">Close</button></div>
+<style>
+#catTabs{display:flex;gap:6px;margin:5px 0 13px}
+#catTabs button{display:flex;flex:1;align-items:center;justify-content:center;gap:5px;height:36px;padding:0 4px;font-size:13px;white-space:nowrap;background:#ece9de}
+#catTabs button:hover{background:#dedacc}
+#catTabs svg{width:19px;height:19px}
+#catTabs button:focus-visible{outline:2px solid #af6d37}
+@media(max-height:540px) and (max-width:600px){body:not(.watchCat) aside{top:51px;right:50%;transform:translateX(50%)}body:not(.watchCat) nav{left:50%;transform:translateX(-50%)}}
+#catBar #catAction{height:40px;min-height:40px;padding:0 6px;line-height:normal}
+@media(min-width:640px) and (max-width:900px) and (min-height:541px){nav{left:8px;transform:none}aside{left:auto;right:8px;transform:none;top:max(8px,env(safe-area-inset-top))}}
+</style>
+
+<style>
+#activityLabel{position:relative;display:flex;gap:10px;align-items:center;justify-content:center;padding:0 10px;height:40px;border-radius:10px;color:#293d35}
+#activityLabel:hover,#activityLabel:focus-within{background:#e8e6dc}
+#activityLabel select{position:absolute;inset:0;opacity:0;width:100%}
+body.felixView #activityLabel{display:none}
+@media(max-width:490px){#activityLabel{width:100%}}
+</style>
+<div id=catBar><label id=activityLabel><span id=activityValue>Room activities</span> ▾<select id=catAction aria-label="Skylar’s activity" onchange="pet.command(this.value)">
+<option value=auto>Room activities</option><option value=nap>Sofa nap</option><option value=fridge>Fridge perch</option><option value=up>Run upstairs</option><option value=down>Run downstairs</option><option value=follow>Follow me</option><option value=tree>Climb cat tree</option><option value=cubby>Hide in cubby</option></select></label><button id=stroke onclick="pet.stroke()">♡ Pet Skylar</button><button class=on onclick="pet.view(false)">Back to walk</button></div>
+<div id=help hidden><b>Cats</b><div id="catTabs" role="group" aria-label="Cat cameras">
+<button id="watchSkylar" aria-pressed="false" onclick="pet.view(true)"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff8ef" stroke="#8b7564" stroke-width="1.4" d="M4 14 3 4Q4 2 12 9Q16 8 20 9Q28 2 29 4L28 14Q35 28 16 29Q-3 28 4 14Z"/><path fill="#cfa47b" d="M4 5L12 10L15 9Q13 18 5 19Z"/><path fill="#8a8282" d="M28 5L20 10L17 9Q19 17 27 19Z"/><path d="M8 17q2 3 5 0m6 0q2 3 5 0" fill="none" stroke="#312923" stroke-width="1.8" stroke-linecap="round"/><path fill="#c87970" d="M13 21h6l-3 3Z"/></svg>Watch Skylar</button>
+<button id="watchFelix" aria-pressed="false" onclick="pet.view(true,true)"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff8ef" stroke="#8b7564" stroke-width="1.4" d="M4 14 3 4Q4 2 12 9Q16 8 20 9Q28 2 29 4L28 14Q35 28 16 29Q-3 28 4 14Z"/><path fill="#e9b880" d="M4 5L12 10L15 9Q13 18 5 19Z"/><path fill="#f6d5ac" d="M28 5L20 10L17 9Q19 17 27 19Z"/><path d="M8 17q2 3 5 0m6 0q2 3 5 0" fill="none" stroke="#312923" stroke-width="1.8" stroke-linecap="round"/><path fill="#c87970" d="M13 21h6l-3 3Z"/></svg>Watch Felix</button>
+</div><b>Skylar</b><div id=catLaunch><button onclick="if(!walk)jump(5);pet.command('follow');help.hidden=true;tell('Look behind you')">Follow me</button><button onclick="pet.command('auto');help.hidden=true">Auto</button></div><b>Camera</b><select id=sourceHeight onchange="heightMode()" aria-label="Height type"><option value=body>My full height</option><option value=eye>Measured eye height</option></select><label>Height <output id=eyeOut></output><input id=heightDial type=range min=36 max=86 step=.5 value=63.5 oninput="optics()"></label><span id=effective></span><label>View angle · long side <output id=angleOut></output><input id=angleDial type=range min=55 max=120 value=88 oninput="optics()"></label><p><label><input id=lineDial type=checkbox onchange="dirty=true"> Show eye line</label></p><div id=liftRow><label>Control height <output id=liftOut></output><input id=liftDial type=range min=0 max=160 step=2 value=0 oninput="setLift(+this.value)"></label></div><button class=on onclick="levelView();help.hidden=true">Look straight ahead</button><button class=on onclick="help.hidden=true">Close</button></div>
 <div id=welcome hidden><section><h1>New Home</h1><p>A walk-through of the house. You start outside, at the front gate.</p><ul><li>Press “Walk inside” to go straight in. To walk up the drive instead, pick “Front gate” from the room list.</li><li>Walk with the arrow keys or W A S D. On a phone, use the round stick at the bottom left.</li><li>Drag anywhere to look around, and tap a spot on the floor to walk over to it.</li><li>Xbox · A enters, left stick walks, right stick looks. RT speeds up, X levels the view, Y hides controls, B goes back, LB/RB change rooms.</li><li>Walk up the right flight, cross the landing, then take the left flight. Tap a flight from its entrance to follow it automatically. Use “Walk to a room” at the top to jump straight to any room, upstairs included.</li></ul><button onclick="closeWelcome()">Start looking around</button></section></div>
 <div id=wait><b>New Home</b><p id=msg>Loading materials and baked lighting…</p></div>
 <script>window.onerror=(m)=>{msg.textContent='3D could not start. Open the downloaded file in a WebGL browser such as Chrome, Edge or Safari. '+m}</script><script>
@@ -2156,7 +2177,7 @@ stops.push([1,'Ironing stand',334,378,250,378])
 stops.push([1,'Sunroom doors',599,647,599,559])
 const roomOrder=[0,1,49,2,3,59,4,47,48,5,55,6,54,31,40,7,32,41,10,60,56,11,57,58,27,42,12,28,43,13,29,44,14,30,45,15,16,61,17,20,21,52,53,19,46,51]
 stops[1][1]='Drawing room';stops[6][1]='Front bedroom';stops[7][1]='Rear bedroom'
-rooms.innerHTML='<option disabled value="-1" selected>Walk to a room</option><option value="-2">Watch Skylar</option>'+roomOrder.map(i=>'<option value="'+i+'">'+['G','1','R'][stops[i][0]]+' · '+stops[i][1]+'</option>').join('')
+rooms.innerHTML='<option disabled value="-1" selected>Walk to a room</option>'+roomOrder.map(i=>'<option value="'+i+'">'+['G','1','R'][stops[i][0]]+' · '+stops[i][1]+'</option>').join('')
 let level=-1,walk=false,yaw,pitch,dist,focus=new V(),labels=[],keys={},furnished=true,gate=false,pan=false,joy=[0,0],goal=null,prev=0,hideTime,touches=new Map(),moved=0,current=-1
 for(let [i,d]of Object.entries({4:'9′2½″ × 9′8½″',8:'21′7½″ × 14′6″',9:'7′9″ wide',10:'16′ × 15′3½″',11:'16′4″ × 12′7½″',12:'15′ × 12′',13:'13′ × 13′9″',14:'13′ × 14′',15:'8′10½″ × 11′6″',16:'12′3½″ × 6′3″'}))stops[i][6]=d
 function size(){cam.aspect=innerWidth/innerHeight;r.setPixelRatio(Math.min(devicePixelRatio,innerWidth<850?1.75:1.45));r.setSize(innerWidth,innerHeight);cam.updateProjectionMatrix();dirty=true}
@@ -2423,7 +2444,7 @@ function tap(e){if(pet.watching||walk&&pet.touch(e))return;
  if(a.y<-.04)goal=guide(cam.position.clone().addScaledVector(a,Math.min(260,-eye/a.y)))
 }
 v.oncontextmenu=e=>e.preventDefault()
-v.onpointerdown=e=>{if(pet.watching)return;if(document.pointerLockElement===v)return;touches.set(e.pointerId,[e.clientX,e.clientY]);moved=touches.size>1?100:0;v.setPointerCapture(e.pointerId);help.hidden=mapBox.hidden=hint.hidden=true;goal=null}
+v.onpointerdown=e=>{if(pet.watching){pet.touch(e);return}if(document.pointerLockElement===v)return;touches.set(e.pointerId,[e.clientX,e.clientY]);moved=touches.size>1?100:0;v.setPointerCapture(e.pointerId);help.hidden=mapBox.hidden=hint.hidden=true;goal=null}
 v.onpointermove=e=>{
  if(!touches.has(e.pointerId))return
  let p=touches.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);touches.set(e.pointerId,[e.clientX,e.clientY])
@@ -2485,9 +2506,10 @@ function pollPad(dt){
 const pet=(()=>{
  const {sin,cos,abs,atan2,hypot,PI,sqrt,max,min}=Math,clamp=(x,a=0,b=1)=>min(b,max(a,x)),mix=(a,b,u)=>a+(b-a)*u
  const group=(parent,x=0,y=0,z=0)=>{let g=new T.Group();parent.add(g);g.position.set(x,y,z);return g}
+ function makeCat(ghost=false){
  const root=group(scene),cat=group(root),body=group(cat),head=group(cat),eyes=[],ears=[],legs=[]
  const white=0xf7f1e7,grey=0x65616a,smoke=0x918b89,honey=0xd5a578,dark=0x332831
- const mat=new T.MeshLambertMaterial({vertexColors:true}),hair=new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.27,depthWrite:false})
+ const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.94}),hair=new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.19,depthWrite:false})
  let seed=851
  function rand(){seed=seed*16807%2147483647;return seed/2147483647}
  function lines(g,p,c,m=hair){
@@ -2495,24 +2517,29 @@ const pet=(()=>{
   g.add(new T.LineSegments(geo,m))
  }
  function oval(parent,x,y,z,a,b,c,paint=white,fuzz=0){
-  let g=new T.SphereGeometry(1,fuzz?48:16,fuzz?32:12),p=g.attributes.position,colors=[],strands=[],tints=[]
-  const shade=(u,v,w)=>new T.Color(typeof paint==='function'?paint(u,v,w):paint).multiplyScalar(.78+.16*v+(rand()-.5)*(fuzz?.12:0))
+  const coat=typeof paint==="function";let g=new T.SphereGeometry(1,coat?150:fuzz?32:20,coat?104:fuzz?24:14),p=g.attributes.position,colors=[],strands=[],tints=[]
+  const shade=(u,v,w)=>new T.Color(typeof paint==='function'?paint(u,v,w):paint).multiplyScalar(.82+.15*v+(rand()-.5)*(fuzz?.26:0))
   for(let i=0;i<p.count;i++){
-   const u=p.getX(i),v=p.getY(i),w=p.getZ(i),r=1+fuzz*.018*rand()
+   const u=p.getX(i),v=p.getY(i),w=p.getZ(i),r=1+fuzz*.009*rand()
    p.setXYZ(i,a*u*r,b*v*r,c*w*r);colors.push(...shade(u,v,w).toArray())
   }
   g.computeVertexNormals();g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   let o=new T.Mesh(g,mat);parent.add(o);o.position.set(x,y,z)
   if(fuzz){
-   for(let i=0;i<Math.ceil(245*a*b);i++){
-    const v=rand()*2-1,r=sqrt(1-v*v),t=rand()*PI*2,u=r*cos(t),w=r*sin(t),d=fuzz*(.16+.84*rand()),col=shade(u,v,w)
-    strands.push(a*u,b*v,c*w,a*u+d*(u+.24*(rand()-.5)),b*v+d*(v-.46),c*w+d*(w-.31))
+   for(let i=0;i<Math.ceil((ghost?140:245)*a*b);i++){
+    const v=rand()*2-1,r=sqrt(1-v*v),t=rand()*PI*2,u=r*cos(t),w=r*sin(t),d=fuzz*(.16+.84*rand()),col=shade(u,v,w).multiplyScalar(.77+.37*rand())
+    strands.push(a*u,b*v,c*w,a*u+d*(u*.86+.22*(rand()-.5)),b*v+d*(v*.63-.74),c*w+d*(w*.44-.72))
     tints.push(...col.toArray(),...col.multiplyScalar(1.13).toArray())
    }lines(o,strands,tints)
   }return o
  }
  const patches=(x,y,z)=>{
   let k=.045*sin(19*z+3*x)*cos(12*y)+.025*sin(35*x)
+  if(ghost){
+   if((z+.18)**2*16+(x-.5)**2*2<.45+k&&y>.34)return 0xab6f42
+   if((z+.36)**2*22+(x+.18)**2*3<.32+k&&y>.56)return 0xdba36c
+   return white
+  }
   if(y<-.28+k)return white
   if((z+.52)**2*5+(x-.44)**2*1.24<.58+k)return z<-.62?honey:grey
   if((z+.23)**2*9+(x+.69)**2<.39+k)return smoke
@@ -2520,46 +2547,143 @@ const pet=(()=>{
   if((z-.02)**2*11+(x-.8)**2<.32+k)return 0xbda088
   return white
  }
- oval(body,0,0,0,3.55,3.68,7.36,patches,.69)
- const bib=oval(body,0,.45,4.6,3.27,3.95,3.16,white,.6)
- oval(head,0,0,0,3.25,2.94,2.83,(x,y,z)=>{
-  const u=x+.07*sin(y*6)+.025*sin(z*35),v=y+.04*cos(13*x)
+ oval(body,0,0,0,3.65,3.74,7.58,patches,ghost?.54:1.05)
+ const bib=oval(body,0,.45,4.6,3.3,4.07,3.27,white,ghost?.52:1.1)
+ oval(head,0,0,0,3.34,2.9,2.84,(x,y,z)=>{
+  const u=x+.07*sin(y*6)+.025*sin(z*35),v=y+.04*cos(13*x)+.017*sin(78*x)
+  if(ghost)return v>.34&&u<.32&&u>-.93&&z<.8?0xdba36c:white
   if(z<0)return x<-.13?0xeed7ba:grey
-  if(v<-.18-.2*abs(u)||abs(u)<.24-.22*v)return white
+  if(v<-.15-.2*abs(u)||abs(u)<.28-.29*v)return white
   if(u<-.64&&v>.18||u<0&&v>.73)return 0xe9cbab
-  return abs(u)<.4&&v>.19?0x494653:smoke
- },.31)
+  return abs(u)<.4&&v>.19?0x554f52:0x807977
+ },ghost?.32:.51)
  function stroke(g,coords,c,r=.035){
   const curve=new T.CatmullRomCurve3(coords.map(a=>new V(...a)))
   g.add(new T.Mesh(new T.TubeGeometry(curve,10,r,5,false),new T.MeshBasicMaterial({color:c})))
  }
- for(const s of [-1,1]){
-  let ear=group(head,s*1.94,1.48,.05);ears.push(ear)
-  ear.rotation.z=-s*.32
-  for(let inner of [0,1]){
-   let geo=new T.ConeGeometry(1,1,18,8),a=geo.attributes.position
-   for(let i=0;i<a.count;i++){let h=a.getY(i)+.5;a.setXYZ(i,a.getX(i)*(inner?.97:1.49)*(1+.48*h),h*(inner?2.45:3.22),a.getZ(i)*(inner?.16:.88)+.25*h)}
-   geo.computeVertexNormals()
-   let m=new T.Mesh(geo,new T.MeshLambertMaterial({color:inner?0xe6aca3:s>0?grey:0xead2b8}))
-   m.position.set(0,inner?.31:0,inner?.86:0);m.rotation.x=inner?-.265:0;ear.add(m)
+ // Build a concave pinna, with a rolled outer rim and tapered tufts.
+ function pinna(ear,s){
+  const vertices=[],colors=[],faces=[],fluff=[],tint=[]
+  for(let j=0;j<=22;j++)for(let i=0;i<=32;i++){
+   const t=j/22,u=i*PI/16,x=cos(u),z=sin(u),width=(1-t)**.69
+   const hollow=z>0?1.04*z**5*sin(PI*t)**.45:0
+   const a=1.42*x*width+s*.27*t,b=3.02*t,c=.8*z*width+.12*t-hollow*width
+   vertices.push(a,b,c)
+   const col=new T.Color(ghost?0xe9bd92:s>0?0x756965:0xdbc3a8)
+   col.lerp(new T.Color(0xe09e92),clamp(z*3-1.15)*clamp(t*8)).multiplyScalar(.76+.39*t)
+   colors.push(...col.toArray())
+   if(i*j){let k=j*33+i;faces.push(k-34,k-1,k,k-34,k,k-33)}
+   if(z>.33&&z<.8&&t<.9)for(let l=0;l<3;l++){
+    fluff.push(a,b,c,a-x*rand()*.5,b+.16+rand()*.5,c+.04+rand()*.36)
+    tint.push(.76,.61,.51,1,.95,.85)
+   }
   }
-  let e=group(head,1.27*s,.12,2.54);e.rotation.y=s*.36;e.rotation.z=s*.14;eyes.push(e)
-  oval(e,0,0,0,.727,.57,.235,dark);oval(e,0,0,.08,.64,.5,.23,0xb6ae62)
-  oval(e,0,0,.21,.365,.465,.134,0x181420);oval(e,-.16,.23,.332,.105,.105,.04,0xffffff)
-  stroke(head,[[s*.72,.09,2.78],[s*1.31,-.035,2.65],[s*1.92,.29,2.34]],dark,.063)
-  oval(head,.57*s,-.88,2.46,.98,.77,.74)
-  stroke(head,[[0,-1.16,3.15],[s*.21,-1.33,3.09],[s*.52,-1.3,3.05]],0x895f5d)
-  for(let k=0;k<5;k++)stroke(head,[[s*.98,-.8-k*.13,3.08],[s*2.8,-.75-k*.14,3.5],[s*(5+.32*sin(k)),.1-k*.57,3.26]],0xfff7ea,.016)
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  g.setIndex(faces);g.computeVertexNormals();ear.add(new T.Mesh(g,mat));lines(ear,fluff,tint)
+ }
+ function eyeGlass(e){
+  const pts=[],rgb=[],idx=[]
+  for(let j=0;j<=24;j++)for(let i=0;i<=64;i++){
+   const t=j/24,a=i*PI/32,u=t*cos(a),v=t*sin(a),x=.71*u,y=.49*v*(1-.52*u*u)
+   pts.push(x,y,.33*(1-t*t))
+   const radius=hypot(x,y),spokes=.75+.19*sin(29*a)+.16*rand()
+   const shade=new T.Color(ghost?0xb1bd79:0xc9bc73).lerp(new T.Color(0x597453),clamp(radius*2.6-.44))
+   shade.multiplyScalar(spokes*(1.34-.8*v))
+   if((x/.208)**2+(y/.47)**2<1)shade.set(0x0e1014)
+   if(t>.89||radius>.54)shade.set(0x2b2225)
+   rgb.push(...shade.toArray())
+   if(j*i){let n=j*65+i;idx.push(n-66,n-1,n,n-66,n,n-65)}
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  g.setIndex(idx);g.computeVertexNormals()
+  e.add(new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.22,side:T.DoubleSide})))
+  oval(e,-.14,.15,.307,.087,.079,.043,0xffffff)
+  oval(e,.15,.09,.315,.032,.031,.02,0xf5faff)
+ }
+ for(const s of [-1,1]){
+  let ear=group(head,s*1.8,1.6,-.19);ears.push(ear)
+  ear.rotation.z=-s*.27;ear.rotation.y=s*.28;pinna(ear,s)
+  let e=group(head,1.24*s,.1,2.68);e.rotation.y=s*.34;e.rotation.z=s*.18;eyes.push(e)
+  eyeGlass(e)
+  stroke(head,[[s*.59,.01,2.83],[s*1.2,.04,2.69],[s*1.96,.27,2.34]],0x493632,.045)
+  oval(head,s*1.57,-.8,1.39,1.39,1.29,1.13,white,.55)
+  oval(head,.59*s,-.97,2.57,.94,.75,.78,0xfff6e9,.13)
+  stroke(head,[[0,-1.14,3.29],[s*.22,-1.36,3.26],[s*.58,-1.43,3.16]],0x785653,.034)
+  for(let k=0;k<6;k++){
+   const y=-.87-k*.091
+   oval(head,s*(.77+.12*(k%3)),y,3.28-.058*(k%3),.036,.03,.024,0x907d73)
+   stroke(head,[[s*.87,y,3.23],[s*2.7,y+.4-k*.08,3.67],[s*(4.17+rand()*1.34),y+.93-.42*k,3.35+rand()*.6]],0xe4d8cc,.01)
+  }
+  for(let k=0;k<3;k++)stroke(head,[[s*1.37,1.04,2.37],[s*(1.85+k*.19),1.88,2.62],[s*(2.38+k*.6),2.52+k*.25,2.42]],0xe4daca,.007)
   for(const rear of [false,true]){
-   const thigh=oval(cat,0,0,0,rear?1.55:1.03,rear?2.69:2.21,rear?2:1.13,rear&&s>0?0xdbc1a6:white,.16)
-   const shin=oval(cat,0,0,0,.73,1,.78),paw=oval(cat,0,0,0,.87,.69,1.31)
+   const thigh=oval(cat,0,0,0,rear?1.67:1.11,rear?2.93:2.45,rear?2.08:1.18,!ghost&&rear&&s>0?0xdbc1a6:white,.29)
+   const shin=oval(cat,0,0,0,.76,1.1,.78,white,.13),paw=oval(cat,0,0,0,.91,.73,1.12,white,.11)
+   for(let j=-1;j<=1;j++)oval(paw,j*.48,-.14,.69-.12*abs(j),.38,.43,.59,0xf9f3e9)
    legs.push({s,rear,thigh,shin,paw})
   }
  }
- oval(head,0,-.77,3.19,.44,.29,.21,0xd48082)
- oval(head,-.22,-.69,3.36,.146,.137,.062,dark)
- const tail=[]
- for(let i=0;i<19;i++){let u=i/18,r=(.87+.66*sin(u*2.75))*(1-.34*u**7);tail.push(oval(cat,0,0,0,r,r,r,i>15?white:i>11?0xcda680:i>8?grey:i>5?0xb3a49f:smoke,.24))}
+ oval(head,0,-1.54,2.36,.97,.61,.67,white,.14)
+ oval(head,0,-.46,2.78,.49,.72,.39,white,.09)
+ const nose=oval(head,0,-.77,3.35,.37,.236,.195,0xc88078),np=nose.geometry.attributes.position
+ for(let i=0;i<np.count;i++)np.setX(i,np.getX(i)*(1+.44*np.getY(i)/.26))
+ for(let s of [-1,1])oval(head,s*.24,-.77,3.491,.071,.04,.026,0x73403d)
+ if(!ghost)oval(head,-.19,-.7,3.51,.115,.095,.043,dark)
+ // Sweep the animated spine with parallel cross-sections and a tapered tip.
+ const tail=Array.from({length:19},()=>({position:new V()}))
+ const g=new T.BufferGeometry(),verts=new T.BufferAttribute(new Float32Array(19*20*3),3)
+ const norms=new T.BufferAttribute(new Float32Array(19*20*3),3),colors=[],faces=[]
+ for(let i=0;i<19;i++)for(let j=0;j<20;j++){
+  const c=new T.Color(ghost?0xe4af7e:i>15?white:i>11?0xcda680:i>8?grey:i>5?0xb3a49f:smoke)
+  c.multiplyScalar(.86+rand()*.13+(ghost?.11*sin(i*1.64):0));colors.push(...c.toArray())
+  if(i){let k=i*20+j,n=i*20+(j+1)%20;faces.push(k-20,n-20,k,k,n-20,n)}
+ }
+ g.setAttribute('position',verts);g.setAttribute('normal',norms);g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(faces)
+ g.boundingSphere=new T.Sphere(new V(),34)
+ cat.add(new T.Mesh(g,mat))
+ const axis=new V(),side=new V(),up=new V(),normal=new V()
+ const count=ghost?1050:2650,tufts=[],ends=new T.BufferAttribute(new Float32Array(6*count),3),shades=[]
+ for(let k=0;k<count;k++){
+  const t=rand()*17.9,i=Math.floor(t),a=rand()*PI*2
+  const c=new T.Color(ghost?0xe4af7e:i>15?white:i>11?0xcda680:i>8?grey:i>5?0xb3a49f:smoke)
+  c.multiplyScalar(.56+.47*rand());shades.push(...c.toArray(),...c.multiplyScalar(1.33).toArray())
+  tufts.push([i,t-i,cos(a),sin(a),(.2+.8*rand())*(ghost?.36:.71)])
+ }
+ const plume=new T.BufferGeometry()
+ plume.setAttribute('position',ends);plume.setAttribute('color',new T.Float32BufferAttribute(shades,3));plume.boundingSphere=g.boundingSphere
+ cat.add(new T.LineSegments(plume,hair))
+ const tuftAxis=new V(),tuftStart=new V(),tuftNormal=new V()
+ tail.sweep=()=>{
+  side.set(1,0,0)
+  for(let i=0;i<19;i++){
+   const p=tail[i].position,t=i/18,r=(ghost?.88:1.01)+sin(PI*t)*(ghost?.23:.6)
+   axis.subVectors(tail[min(i+1,18)].position,tail[max(i-1,0)].position).normalize()
+   if(abs(side.dot(axis))>.99)side.set(0,1,0)
+   up.crossVectors(axis,side).normalize();side.crossVectors(up,axis)
+   for(let j=0;j<20;j++){
+    const a=j*PI/10,k=i*20+j,rad=r*(i===18?.015:i===17?.79:1)
+    normal.copy(side).multiplyScalar(cos(a)).addScaledVector(up,sin(a))
+    verts.setXYZ(k,p.x+normal.x*rad,p.y+normal.y*rad,p.z+normal.z*rad)
+    if(i>16)normal.addScaledVector(axis,(i-16)*.8).normalize()
+    norms.setXYZ(k,normal.x,normal.y,normal.z)
+   }
+  }
+  for(let k=0;k<count;k++){
+   const [i,u,x,y,length]=tufts[k],p=tail[i].position,q=tail[i+1].position
+   tuftAxis.subVectors(q,p).normalize()
+   tuftNormal.fromBufferAttribute(norms,i*20).multiplyScalar(x).addScaledVector(side.fromBufferAttribute(norms,i*20+5),y)
+   tuftStart.lerpVectors(p,q,u).addScaledVector(tuftNormal,((ghost?.88:1.01)+sin(PI*(i+u)/18)*(ghost?.23:.6))*min(1,18-i-u))
+   ends.setXYZ(k*2,tuftStart.x,tuftStart.y,tuftStart.z)
+   tuftStart.addScaledVector(tuftNormal,length*.84).addScaledVector(tuftAxis,length)
+   ends.setXYZ(k*2+1,tuftStart.x,tuftStart.y,tuftStart.z)
+  }
+  ends.needsUpdate=true
+  verts.needsUpdate=norms.needsUpdate=true
+ }
+ return {root,cat,body,head,eyes,ears,legs,bib,tail}
+ }
+ const {root,cat,body,head,eyes,ears,legs,bib,tail}=makeCat()
  const cv=document.createElement('canvas');cv.width=cv.height=64
  let ctx=cv.getContext('2d'),grad=ctx.createRadialGradient(32,32,1,32,32,32)
  grad.addColorStop(0,'#21160bee');grad.addColorStop(1,'#21160b00');ctx.fillStyle=grad;ctx.fillRect(0,0,64,64)
@@ -2567,25 +2691,34 @@ const pet=(()=>{
  let time=0,phase=0,sit=0,sleep=0,pace=0,angle=0
 
  const petButton=document.getElementById('stroke')
- const heartCanvas=document.createElement('canvas')
- heartCanvas.width=heartCanvas.height=128
- const pen=heartCanvas.getContext('2d')
- pen.moveTo(64,116);pen.bezierCurveTo(-49,36,38,-17,64,32);pen.bezierCurveTo(90,-17,177,36,64,116)
- pen.strokeStyle='#fff4e9';pen.lineWidth=9;pen.stroke();pen.fillStyle='#da5662';pen.fill()
- const heart=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(heartCanvas),depthWrite:false}))
- root.add(heart);heart.visible=false
+ const heart=document.createElement('div'),mark=new V()
+ heart.id='petHeart';heart.hidden=true;heart.setAttribute('aria-hidden','true')
+ heart.style.cssText='position:fixed;pointer-events:none;z-index:130;width:40px;height:40px;filter:drop-shadow(0 2px 4px #5b1e3955)'
+ heart.innerHTML='<svg viewBox="0 0 40 40"><path d="M20 35 C-18 11 12 -4 20 10 C28 -4 58 11 20 35Z" fill="#ed5169" stroke="#fff8ee" stroke-width="2.4"/></svg>'
+ document.body.append(heart)
+ function showLove(camera){
+  heart.hidden=!affection||!walk
+  if(heart.hidden)return
+  head.getWorldPosition(mark).project(camera)
+  if(mark.z>1||mark.z< -1||abs(mark.x)>1.1||abs(mark.y)>1.1)mark.set(0,0,0)
+  const t=1-affection/2.25
+  heart.style.left=clamp((1+mark.x)*innerWidth/2-20,4,innerWidth-44)+'px'
+  heart.style.top=clamp((1-mark.y)*innerHeight/2-(watching?innerHeight*.14:32)-36-34*t,6,innerHeight-48)+'px'
+  heart.style.transform='scale('+(1+.13*sin(t*PI*6))+')'
+  heart.style.opacity=min(1,affection*3)
+ }
  let affection=0
  function cuddle(){
   affection=2.25;petButton.classList.add('active');petButton.textContent='♥ Pet Skylar';dirty=true
  }
  function touch(e){
-  if(!root.visible||pos.distanceTo(cam.position)>135)return false
+  if(!root.visible||watchingFelix||!watching&&pos.distanceTo(cam.position)>300)return false
   const rc=new T.Raycaster()
-  rc.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam)
+  rc.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),watching?lens:cam)
   const hit=rc.intersectObject(cat,true)[0]
   if(!hit)return false
   rc.far=hit.distance-.2
-  if(rc.intersectObjects(sets.filter(g=>g.visible),true).some(h=>h.object.visible&&!h.object.material.transparent))return false
+  if(!watching&&rc.intersectObjects(sets.filter(g=>g.visible),true).some(h=>h.object.visible&&!h.object.material.transparent))return false
   cuddle();return true
  }
  function pose(dt,speed,air,slope){
@@ -2595,44 +2728,141 @@ const pet=(()=>{
   const beat=sin(phase),run=clamp((speed-38)/42),idle=1-pace,breath=sin(time*2.55)*.105*idle
   const y=8.18+breath+pace*(.19+.29*run)*cos(phase*2)-4.38*sleep-1.7*sit
   cat.rotation.x=-slope
-  body.position.set(0,y,-sit);body.rotation.x=-.76*sit;body.scale.set(1+.14*sleep,1+breath*.027,1-.13*sleep)
-  bib.position.set(-.72*sleep,.45-1.15*sleep,4.6-1.42*sleep)
+  body.position.set(0,y,-.72*sit);body.rotation.x=-.76*sit;body.scale.set(1+.14*sleep,1+breath*.027,1-.13*sleep)
+  bib.position.set(-.72*sleep,.45-1.15*sleep,4.6-1.42*sleep-.28*sit)
   bib.scale.y=1-.36*sleep
   let gaze=atan2(cam.position.x-root.position.x,cam.position.z-root.position.z)-angle
-  head.position.set(1.15*sleep,y+3.3+2.74*sit-3.04*sleep+.17*beat*pace,6.5-3.3*sit+.45*sleep)
+  head.position.set(2.03*sleep,y+3.3+2.74*sit-3.04*sleep+.17*beat*pace,6.5-3.3*sit-.76*sleep)
   if(perched==='tree6'&&!queue.length){head.position.y-=1.85*sit;head.position.z+=1.55*sit}
-  head.rotation.set(.1+.07*sin(time*1.4)-.17*sit+.035*sleep,idle*clamp(atan2(sin(gaze),cos(gaze)),-.38,.38)*(1-sleep)+.12*sin(time*1.8)-.82*sleep,.05*sin(time*2)+.25*sleep)
-  let blink=clamp(1-abs(time%4.7-2.25)*9)
+  head.rotation.set(.1+.07*sin(time*1.4)-.17*sit+.035*sleep,idle*clamp(atan2(sin(gaze),cos(gaze)),-.38,.38)*(1-sleep)+.12*sin(time*1.8)-1.23*sleep,.05*sin(time*2)+.25*sleep)
+  let blink=clamp(1-abs((time+.29*sin(time*.8))%4.7-2.25)*7)
   for(let j=0;j<2;j++){eyes[j].scale.y=max(.025,(1-sleep)*(1-blink));ears[j].rotation.x=.09+.3*Math.pow(max(0,cos(time*3.1+j*2)),24)}
   if(affection>0){
    affection=max(0,affection-dt)
    let love=sin(PI*affection/2.25)
-   heart.visible=affection>0;heart.scale.setScalar(4.7+love)
-   heart.position.set(0,perched==='tree5'?11+love:y+10+3*(2.25-affection),perched==='tree6'?11:4)
-   heart.material.opacity=min(1,love*3)
    head.rotation.x-=love*.35;head.rotation.z+=love*.28*sin(time*6)
    for(let eye of eyes)eye.scale.y*=1-.96*min(1,love*2)
    if(!affection){petButton.classList.remove('active');petButton.textContent='♡ Pet Skylar'}
   }
   for(let {s,rear,thigh,shin,paw} of legs){
    let a=phase+(rear?1.35+1.65*run:0)+(s===1?PI-run*2.38:0),lift=max(0,sin(a))*pace
-   let x=s*(rear?1.99:1.49),z=rear?-4.3:4.37
+   let x=s*(rear?1.99+.35*sit:1.49),z=rear?-4.3:4.37-1.56*sit
    let foot=z-(2.65+1.26*run)*cos(a)*pace+(rear?4.2*sit:0)+sleep*(rear?2:-.5)+(rear?-1:1)*air
    let h=.69+lift*(1.35+1.65*run)+1.8*air
-   let knee=z+(rear?-1.08:0)+.36*(foot-z),ky=mix(y-1.9,3.4,sit)
+   let knee=z+(rear?-1.08:0)+.36*(foot-z),ky=mix(y-1.9,rear?3.4:4.65,sit)
    if(rear)ky-=1.2*sit
    ky=max(h+1.2,ky)
    thigh.position.set(x,(ky+y)/2-(rear?1.4*sit:0),mix(knee,z,.54));thigh.rotation.x=(knee-z)*-.32
-   thigh.scale.y=1-.47*sleep
+   thigh.scale.y=1-.47*sleep+(rear?.06:-.2)*sit
+   thigh.scale.x=1+(rear?.12:-.14)*sit
+   shin.scale.x=1+.11*sit
    paw.position.set(x,h,foot+.34);shin.position.set(x,(ky+h)/2,(knee+foot)/2)
-   shin.scale.y=hypot(ky-h,knee-foot)*.57;shin.rotation.x=atan2(knee-foot,ky-h)
+   shin.scale.y=hypot(ky-h,knee-foot)*.61;shin.rotation.x=atan2(knee-foot,ky-h)
   }
   const curl=clamp(sleep+sit)
   tail.forEach((o,i)=>{
    let t=i/18,a=t*3.45
-   o.position.set(mix(1.46*sin(time*2+t*3)*t,-5*sin(a),curl),mix(y-1+10*t-2*t**5+sin(time*2)*t-10*run*t,1.65+.22*cos(a)+.28*sin(3*time)*t**6,curl),mix(-6-5*sin(t*2)-run*7*t,-6.2*cos(a),curl))
+   o.position.set(mix(1.46*sin(time*2+t*3)*t,-5.1*sin(a)+1.6*sleep*t,curl),mix(y-1+10*t-2*t**5+sin(time*2)*t-10*run*t,1.4+.22*cos(a)+.28*sin(3*time)*t**6,curl),mix(-6-5*sin(t*2)-run*7*t,-6.2*cos(a),curl))
   })
+  tail.sweep()
  }
+ // Each haunt is anchored in the house. The viewer never steers Felix.
+ const f=makeCat(true),mist=new Set(),nest=new V(),look=new V(),direction=new V()
+ let watchingFelix=false,ft=0,variant=0,activity,age=0,duration=0,wasFurnished
+ f.root.visible=false
+ const skin=[]
+ f.root.traverse(o=>{
+  if(o.isMesh)skin.push(o)
+  if(!o.material)return
+  const m=o.material
+  m.transparent=true
+  m.userData.strength=o.isLineSegments?.13:m.vertexColors?.76:.86
+  mist.add(m)
+  o.renderOrder=o.isLineSegments?5:4
+ })
+ // Depth-only pass keeps the far side of Felix from showing through his face.
+ const depth=new T.MeshBasicMaterial({colorWrite:false,transparent:true,depthWrite:true})
+ for(const part of skin){const shell=new T.Mesh(part.geometry,depth);shell.renderOrder=3;part.add(shell)}
+ // Floor, observation point, and either a perch or a path in local inches.
+ const places=[
+  {name:'Lounge',l:0,eye:[435,60,367],path:[[465,27,315],[445,39,291],[408,34,288],[377,45,310],[368,36,339]]},
+  {name:'Kitchen',l:0,eye:[248,55,265],sit:[227,35.2,302,-1.78]},
+  {name:'Front bedroom',l:0,eye:[602,54,441],bed:[565,28.7,424,-.44]},
+  {name:'Drawing room',l:0,eye:[241,62,480],path:[[161,33,503],[179,40,532],[212,36,535],[239,44,520]]},
+  {name:'Rear bedroom',l:0,eye:[596,52,187],bed:[635,28.7,199,2.7]},
+  {name:'Dirty kitchen',l:0,eye:[110,54,263],sit:[115,36.1,307,1.91]},
+  {name:'Sunroom',l:1,eye:[560,62,514],path:[[595,29,511],[606,39,534],[630,41,527],[654,47,512]]},
+  {name:'Bedroom 3',l:1,eye:[602,55,440],bed:[565,28.7,424,-.55]},
+  {name:'Upstairs kitchen',l:1,eye:[491,53,506],sit:[516,35.2,541,-1.46]},
+  {name:'Bedroom 2',l:1,eye:[230,55,282],bed:[267,28.7,266,2.55]},
+  {name:'Terrace',l:1,eye:[543,66,623],path:[[577,26,607],[599,41,624],[639,43,618],[670,32,600]]}
+ ]
+ for(const a of places)if(a.path)a.curve=new T.CatmullRomCurve3(a.path.map(p=>new V(...p)))
+ function choosePlace(){
+  const options=places.filter(a=>a!==activity&&(furnished||a.curve)&&(!furnished||!activity||!!a.curve!==!!activity.curve))
+  activity=!activity?places[0]:options[Math.floor(Math.random()*options.length)]
+  age=0;wasFurnished=furnished
+  duration=activity.bed?33+Math.random()*25:activity.sit?16+Math.random()*13:10+Math.random()*6
+  if(activity.bed)variant=(variant+1)%3
+  document.getElementById('catBar').dataset.location='Felix · '+activity.name
+ }
+ function updateFelix(dt){
+  f.root.visible=walk
+  if(!walk)return
+  ft+=dt;age+=dt
+  if(!activity||age>=duration||wasFurnished!==furnished)choosePlace()
+  const a=activity,nap=!!a.bed,sitDown=!!a.sit,w=sin(ft*1.45)
+  const fade=clamp(min(age,duration-age)/.85)
+  for(const m of mist)m.opacity=m.userData.strength*fade
+  if(a.curve){
+   const t=age/duration,u=t*t*(3-2*t)
+   a.curve.getPoint(u,nest);a.curve.getTangent(u,direction)
+   nest.y+=1.35*w
+   f.root.rotation.y=atan2(direction.x,direction.z)
+  }else{
+   const [x,y,z,angle]=a.bed||a.sit
+   nest.set(x,y,z);f.root.rotation.y=angle
+  }
+  nest.y+=levels[a.l]
+  f.root.position.copy(nest)
+  const roll=nap?[1.4,2.99,-1.41][variant]:sitDown?0:.1*w
+  f.cat.rotation.set(nap?0:sitDown?0:.09*w,nap?(variant===2?-.93:.76):0,roll,'YXZ')
+  f.cat.position.y=nap?4.1:sitDown?6.48:0
+  f.body.scale.y=1+.018*sin(ft*2.2)
+  f.body.rotation.x=sitDown?-.76:0
+  f.body.position.z=sitDown?-1:0
+  f.bib.position.set(0,sitDown?0:.25,sitDown?4:4.8)
+  f.head.position.set(0,sitDown?6.1:nap?-.38:1.6,sitDown?3.2:6.8)
+  const sniff=sitDown?max(0,sin(ft*.82))**5:0
+  f.head.rotation.set(nap?.22:.09+.46*sniff+.07*w,nap?-.28:.38*sin(ft*.61)+.16*cos(ft*1.2),nap?-.59:.08*w)
+  for(const ear of f.ears)ear.rotation.x=.16*max(0,cos(ft*2.1+ear.position.x))**14
+  const blink=clamp(1-abs(ft%4.6-2.3)*3.5)
+  for(const e of f.eyes)e.scale.y=nap?.025:.025+(.72+.1*w)*(1-blink)
+  for(let {s,rear,thigh,shin,paw} of f.legs){
+   const x=s*(rear?2.08:1.5),z=rear?-4.1:sitDown?2.83:4.1
+   let h=sitDown?-5.78:nap?(variant===1?-4.4:s*1.45-1.55):-4.2+sin(ft+s)*.55
+   let tip=sitDown?(rear?-.4:3.3):nap?(rear?-7+s*1.3:8+s*2.2):z-2
+   let k=sitDown?(rear?-3.6:-1.92):h*.56,j=mix(z,tip,.46)
+   thigh.position.set(x,k*.48,(z+j)/2);thigh.rotation.x=atan2(z-j,-k);thigh.scale.y=max(sitDown?.85:.58,hypot(k,z-j)*.64/(rear?2.69:2.21))
+   paw.position.set(x,h,tip);shin.position.set(x,(k+h)/2,(j+tip)/2)
+   shin.scale.y=hypot(h-k,tip-j)*.64;shin.rotation.x=atan2(j-tip,k-h)
+  }
+  f.tail.forEach((o,i)=>{
+   let u=i/18,b=u*3.4
+   if(nap)o.position.set(-5.8*sin(b)*cos(roll)-2*sin(roll),5.8*sin(b)*sin(roll)-2*cos(roll),-6.6*cos(b)+.5*w*u)
+   else if(sitDown)o.position.set(-5.6*sin(b),-5.42+u**5*w*.55,-5.4*cos(b))
+   else o.position.set(2.4*sin(ft*1.5+3*u)*u,-1-5*sin(u*2.7),-6-12*u)
+  })
+  f.tail.sweep()
+  dirty=true
+ }
+ function renderFelix(){
+  heart.hidden=true
+  look.copy(nest);look.y+=f.cat.position.y+1
+  lens.position.set(...activity.eye);lens.position.y+=levels[activity.l]
+  lens.aspect=cam.aspect;lens.fov=cam.aspect<.75?63:48;lens.updateProjectionMatrix();lens.lookAt(look);r.render(scene,lens)
+ }
+
  const pos=root.position,menu=document.getElementById('catAction'),lens=new T.PerspectiveCamera(52,1,.4,3600)
  pos.set(417,1,364)
  let floor=0,rest='sit',wait=4,mode='auto',queue=[],flight=null,perched='',watching=false,nextPlan=0,task='',lastF=true,active=false,frame=0
@@ -2694,7 +2924,7 @@ const pet=(()=>{
   zone=roomHere();pending='';lastF=furnished
   mode=menu.value='auto';task='';flight=null;queue=[];nextPlan=wait=0
   floor=level;perched=rest='';sleep=sit=pace=affection=0
-  cat.position.y=0;heart.visible=false;petButton.classList.remove('active');petButton.textContent='♡ Pet Skylar'
+  cat.position.y=0;heart.hidden=true;petButton.classList.remove('active');petButton.textContent='♡ Pet Skylar'
   intent=furnished&&arrivals[i]||'follow'
   const spot=spots[intent]
   if(spot){
@@ -2820,19 +3050,30 @@ const pet=(()=>{
   task='';wait=1;rest='sit'
   if(!automatic())mode=menu.value='auto'
  }
- function view(on){
+ function view(on,felix=false){
+  document.getElementById('watchSkylar').setAttribute('aria-pressed',String(on&&!felix))
+  document.getElementById('watchFelix').setAttribute('aria-pressed',String(on&&felix))
+  watchingFelix=on&&felix
+  document.body.classList.toggle('felixView',watchingFelix)
   if(on&&!walk)jump(5)
   watching=on;document.body.classList.toggle('watchCat',on);hint.hidden=help.hidden=mapBox.hidden=true
   if(on){goal=null;vel=[0,0];lens.position.set(0,0,0)}
   rooms.value=walk?current:-1;dirty=true
  }
  function render(){
+  if(watchingFelix){renderFelix();return}
+  const label=document.getElementById('activityValue'),value=menu.options[menu.selectedIndex]?.textContent||'Room activities'
+  if(label.textContent!==value)label.textContent=value
   let x=pos.x,z=pos.z,y=pos.y,aim=new V(x,y+7-3*sleep,z),dest
   if(perched.startsWith('tree')||queue[0]?.step!=null){
    dest=perched==='tree6'?new V(638,175,491):new V(612,min(243,y+20),517)
   }else if(perched==='nap'||queue[0]?.place==='nap')dest=new V(427,38,258)
   else if(perched==='fridge'||queue[0]?.place==='fridge')dest=new V(192,91,251)
   else if(perched==='counter'||queue[0]?.place==='counter')dest=new V(235,54,258)
+  else if(spots[perched]){
+   const s=spots[perched],theta=atan2(s[4]-x,s[5]-z)
+   dest=new V(x+35*sin(theta),y+20,z+35*cos(theta))
+  }
   else if(flight!=null)dest=new V(x+(x>375?7:-7),y+29,z-24)
   else{
    let best=-1e8
@@ -2851,9 +3092,10 @@ const pet=(()=>{
   }
   if(blocked||!lens.position.length()||lens.position.distanceTo(dest)>57)lens.position.copy(dest)
   else lens.position.lerp(dest,.17)
-  lens.aspect=cam.aspect;lens.fov=lens.aspect<.8?67:46;lens.updateProjectionMatrix();lens.lookAt(aim);r.render(scene,lens)
+  lens.aspect=cam.aspect;lens.fov=lens.aspect<.8?67:46;lens.updateProjectionMatrix();lens.lookAt(aim);r.render(scene,lens);showLove(lens)
  }
  function update(dt){
+  updateFelix(dt)
   root.visible=walk||level===floor
   if(!walk&&!watching)return
   time+=dt
@@ -2926,7 +3168,7 @@ const pet=(()=>{
    if(time>=frame){dirty=true;frame=time+(watching||speed||air?1/60:1/16)}
   }
  }
- return {onArrival,update,render,command,view,stroke:cuddle,touch,get watching(){return watching},get kitchen(){return !floor&&hypot(pos.x-316,pos.z-301)<45},get info(){return [floor,rest,task,queue.length,...pos.toArray(),flight,perched]}}
+ return {showLove,onArrival,update,render,command,view,stroke:cuddle,touch,get watching(){return watching},get kitchen(){return !floor&&hypot(pos.x-316,pos.z-301)<45},get info(){return [floor,rest,task,queue.length,...pos.toArray(),flight,perched]}}
 })()
 
 function draw(time){
@@ -2959,7 +3201,7 @@ function draw(time){
  if(level<0){cam.updateProjectionMatrix();cam.projectionMatrix.elements[9]=Math.min(.56,115/(dist*Math.tan(cam.fov*pi/360)))*Math.max(0,1-pitch*2);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()}}
  let h=.5+.5*Math.tan(pitch)/Math.tan(cam.fov*pi/360)
  sight.hidden=!walk||!lineDial.checked||h<=0||h>=1;sight.style.top=h*100+'%';sight.textContent='EYE LEVEL  ·  '+eye+' in'
- horizon.position.copy(cam.position);r.render(scene,cam)
+ horizon.position.copy(cam.position);r.render(scene,cam);pet.showLove(cam)
  let used=[]
  for(let [b,p] of labels){let q=p.clone().project(cam),x=(1+q.x)*innerWidth/2,z=(1-q.y)*innerHeight/2
  b.hidden=used.some(([u,t])=>Math.abs(x-u)<(innerWidth<900?66:88)&&Math.abs(z-t)<(innerWidth<900?29:43))||x<28||x>innerWidth-28||z<60||z>innerHeight-59||q.z>1

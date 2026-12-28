@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>New Home · Skylar</title>
-<meta name="walkthrough-build" content="Skylar 11 · incorporates d99c163 layout and 0fb32de pet controls">
+<meta name="walkthrough-build" content="Skylar 14 · incorporates d99c163 layout and 0fb32de pet controls">
 <meta name="robots" content="noindex, nofollow">
 <meta name="claude:search" content="An interactive 3D walkthrough of New Home. You start outside at the front gate, walk up to the door and make your way in, then move around the ground floor, first floor and roof level on foot or jump straight to any room. It includes a floor plan with a measuring tool, an adjustable eye height and a focus mode. Think of it as a first-person virtual house tour or architectural model viewer.">
 <style>
@@ -52,8 +52,8 @@ nav,aside{padding:3px;gap:1px}
 #catLaunch{display:flex;gap:4px;margin:8px 0}#catLaunch button{flex:1}
 </style>
 <div id=catBar><select id=catAction aria-label="Skylar’s activity" onchange="pet.command(this.value)">
-<option value=auto>Free roam</option><option value=nap>Sofa nap</option><option value=fridge>Fridge perch</option><option value=up>Run upstairs</option><option value=down>Run downstairs</option><option value=follow>Follow me</option><option value=tree>Climb cat tree</option><option value=cubby>Hide in cubby</option></select><button id=stroke onclick="pet.stroke()">♡ Pet Skylar</button><button class=on onclick="pet.view(false)">Back to walk</button></div>
-<div id=help hidden><b>Skylar</b><div id=catLaunch><button class=on onclick="pet.view(true)">Watch Skylar</button><button onclick="if(!walk)jump(5);pet.command('follow');help.hidden=true;tell('Look behind you')">Follow me</button><button onclick="pet.command('auto');help.hidden=true">Roam</button></div><b>Camera</b><select id=sourceHeight onchange="heightMode()" aria-label="Height type"><option value=body>My full height</option><option value=eye>Measured eye height</option></select><label>Height <output id=eyeOut></output><input id=heightDial type=range min=36 max=86 step=.5 value=63.5 oninput="optics()"></label><span id=effective></span><label>View angle · long side <output id=angleOut></output><input id=angleDial type=range min=55 max=120 value=88 oninput="optics()"></label><p><label><input id=lineDial type=checkbox onchange="dirty=true"> Show eye line</label></p><div id=liftRow><label>Control height <output id=liftOut></output><input id=liftDial type=range min=0 max=160 step=2 value=0 oninput="setLift(+this.value)"></label></div><button class=on onclick="levelView();help.hidden=true">Look straight ahead</button><button class=on onclick="help.hidden=true">Close</button></div>
+<option value=auto>Room activities</option><option value=nap>Sofa nap</option><option value=fridge>Fridge perch</option><option value=up>Run upstairs</option><option value=down>Run downstairs</option><option value=follow>Follow me</option><option value=tree>Climb cat tree</option><option value=cubby>Hide in cubby</option></select><button id=stroke onclick="pet.stroke()">♡ Pet Skylar</button><button class=on onclick="pet.view(false)">Back to walk</button></div>
+<div id=help hidden><b>Skylar</b><div id=catLaunch><button class=on onclick="pet.view(true)">Watch Skylar</button><button onclick="if(!walk)jump(5);pet.command('follow');help.hidden=true;tell('Look behind you')">Follow me</button><button onclick="pet.command('auto');help.hidden=true">Auto</button></div><b>Camera</b><select id=sourceHeight onchange="heightMode()" aria-label="Height type"><option value=body>My full height</option><option value=eye>Measured eye height</option></select><label>Height <output id=eyeOut></output><input id=heightDial type=range min=36 max=86 step=.5 value=63.5 oninput="optics()"></label><span id=effective></span><label>View angle · long side <output id=angleOut></output><input id=angleDial type=range min=55 max=120 value=88 oninput="optics()"></label><p><label><input id=lineDial type=checkbox onchange="dirty=true"> Show eye line</label></p><div id=liftRow><label>Control height <output id=liftOut></output><input id=liftDial type=range min=0 max=160 step=2 value=0 oninput="setLift(+this.value)"></label></div><button class=on onclick="levelView();help.hidden=true">Look straight ahead</button><button class=on onclick="help.hidden=true">Close</button></div>
 <div id=welcome hidden><section><h1>New Home</h1><p>A walk-through of the house. You start outside, at the front gate.</p><ul><li>Press “Walk inside” to go straight in. To walk up the drive instead, pick “Front gate” from the room list.</li><li>Walk with the arrow keys or W A S D. On a phone, use the round stick at the bottom left.</li><li>Drag anywhere to look around, and tap a spot on the floor to walk over to it.</li><li>Xbox · A enters, left stick walks, right stick looks. RT speeds up, X levels the view, Y hides controls, B goes back, LB/RB change rooms.</li><li>Walk up the right flight, cross the landing, then take the left flight. Tap a flight from its entrance to follow it automatically. Use “Walk to a room” at the top to jump straight to any room, upstairs included.</li></ul><button onclick="closeWelcome()">Start looking around</button></section></div>
 <div id=wait><b>New Home</b><p id=msg>Loading materials and baked lighting…</p></div>
 <script>window.onerror=(m)=>{msg.textContent='3D could not start. Open the downloaded file in a WebGL browser such as Chrome, Edge or Safari. '+m}</script><script>
@@ -149,11 +149,38 @@ function relightOpening(texture){
   if(a===right||a.offset.y===0&&a.n.x<-.99&&near(a.d,-507.97)&&a.height>110)mode=4
   // Blend out the old pillar contact on the timber soffit.
   if(a.n.y<-.99&&near(a.offset.y-a.d,114)&&near(a.width,255))mode=5
+  if(a.offset.y===0&&a.n.z>.99&&near(a.d,305.68)&&a.height>80)mode=6
+  if(a.offset.y===129&&a.n.y>.99&&near(a.d,0)&&a.width>500)mode=7
   if(!mode)continue
   const dst=data(a),src=dst.data.slice()
   const row0=a.n.clone().multiplyScalar(a.d).add(a.offset).addScaledVector(a.u,a.left).addScaledVector(a.v,a.bottom)
   for(let j=0;j<a.h;j++)for(let i=0;i<a.w;i++){
    const {x,y,z}=row0.clone().addScaledVector(a.u,i*a.width/(a.w-1)).addScaledVector(a.v,j*a.height/(a.h-1))
+   if(mode===7){
+    if(x>626&&x<688&&z>484&&z<554){
+     const d=Math.hypot(x-661,z-531)
+     const mask=smooth((31-Math.hypot(x-657.526,z-518))/7)
+     const contact=1-.18*Math.exp(-((d-20)**2)/4)-.12*Math.exp(-d*d/300)
+     for(let k=0;k<3;k++){
+      const idx=4*(j*a.w+i)+k
+      dst.data[idx]=(src[idx]*(1-mask)+mask*sample(a,src,624,y,z,k))*contact
+     }
+    }
+    continue
+   }
+   // Move the dresser contact shading along the same wall and tiled floor.
+   if((mode===6||mode===1&&z>=305&&z<338)&&x>580&&x<678){
+    const mask=smooth((x-580)/6)*smooth((678-x)/6)*(mode===6?smooth((83-y)/12):smooth((338-z)/9))
+    for(let k=0;k<3;k++){
+     const idx=4*(j*a.w+i)+k
+     const lo=sample(a,src,581,y,z,k),hi=sample(a,src,651,y,z,k)
+     const base=lo+(hi-lo)*smooth((x-581)/70)
+     const contact=sample(a,src,x-41.5,y,z,k)
+     const value=base+(contact-base)*smooth((x-618)/12)
+     dst.data[idx]=src[idx]+mask*(value-src[idx])
+    }
+   }
+   if(mode===6)continue
    if(mode===5){
     const weight=smooth((15-Math.abs(x-466.5))/8)*smooth((17-Math.abs(z-614.74))/6)
     if(weight>0)for(let k=0;k<3;k++){
@@ -1163,7 +1190,7 @@ for(let i=0;i<3;i++){
  turn(653+x,458,pi,()=>desk(653+x,458,2))
  dresser(600+x,315,40,0xcba877)
  hide(()=>turn(528+x,450,-pi/2,()=>treeShelf(528+x,450)))
- }else dresser(612,315,46,cream)
+ }else dresser(653.5,315,46,cream)
  cove(600+x,394,130,135);for(let z of [181]){
  picture(x+523,z+18,46,26,50,z==181?'forest_slope':'belfast_sunset_puresky',-pi/2)
  cove(600+x,z+12,130,135)
@@ -1218,7 +1245,13 @@ if(i){
  turn(248,330,pi,()=>desk(248,330,1))
  turn(195,235,-pi/2,()=>dresser(195,235,41,cream))
  runCab(439.5,474,114,-pi/2,'hob',-10);runCab(493,543,83,pi,'sink',0)
- turn(712,518,pi/2,()=>egg(712,518));turn(502,251,0,()=>rocker(502,251))
+ // Rotate the existing swing and its baked upholstery toward the terrace.
+ const chairAngle=1.14-pi/2,co=Math.cos(chairAngle),si=Math.sin(chairAngle)
+ adjust=(x,y,z)=>[X+661+co*(x-712)-si*(z-518),y,531+si*(x-712)+co*(z-518)]
+ turn(712,518,pi/2,()=>egg(712,518))
+ adjust=null
+ solid[1].pop();block(X+661,531,40,40)
+ turn(502,251,0,()=>rocker(502,251))
  
 cove(245,514,165,122);cove(279,275,147,114);picture(151,505,43,22,64,'kloppenheim_06',-pi/2)
  for(let [x,z]of [[319,378],[183,383],[140,251],[562,470],[519,548],[609,514],[727,511]])down(x,z)}
@@ -1750,13 +1783,17 @@ for(let l of [0,1])fitted(l,'decor',.93,()=>{
   o.rotation.y=-angle+j*pi/2;G.add(o)
  }
 })
-fitted(1,'decor',.8,()=>treeShelf(632+X,312))
-// Bedroom 3. The steps share landing coordinates with Skylar's route.
-const towerSteps=[[654,1,352],[666,15,329],[650,32,315],[666,51,316],[651,69,328],[665,89,317]]
+fitted(1,'decor',.8,()=>treeShelf(665+X,312))
+// Solid north wall between the bedroom glazing and the east window.
+const localSteps=[[617,1,343],[666,15,329],[650,32,315],[666,51,316],[647,76,328],[665,104,317]]
+const treePoint=([x,y,z])=>[688+(x-677)*.91,y,480.4+(z-306)*.82]
+const towerSteps=[...localSteps,[667,32.85,316]].map(treePoint)
 fitted(1,'decor',.95,()=>{
+ const outer=pose
+ pose=new T.Matrix4().makeTranslation(X+688,0,480.4).multiply(new T.Matrix4().makeScale(.91,1,.82)).multiply(new T.Matrix4().makeTranslation(-X-677,0,-306))
  const oak=0xc89462,bark=0x855034,rope=0xd9ad74,blush=0xdc9887
- block(X+660,321,33,30)
- for(let j=0;j<8;j++)box(X+676.6,307.5+j*1.5,1.2,1,105,bark,3)
+ block(X+670.5,492.7,35,25)
+ for(let j=0;j<8;j++)box(X+676.6,307.5+j*1.5,1.2,1,115,bark,3)
  function limb(a,b,d){
   const p=new V(...a),q=new V(...b);p.x+=X;q.x+=X
   rod(p.toArray(),q.toArray(),d,bark)
@@ -1766,17 +1803,17 @@ fitted(1,'decor',.95,()=>{
  limb([646,1,310],[646,31,310],4)
  limb([674,2,311],[674,31,311],4)
  limb([674,5,311],[669,13,328],3)
- limb([674,51,309],[674,86,309],3.8)
- limb([674,53,309],[649,68,326],3.3)
- limb([674,67,309],[666,85,321],3)
+ limb([674,51,309],[674,101,309],3.8)
+ limb([674,53,309],[647,74,326],3.3)
+ limb([674,67,309],[666,100,321],3)
  soft(X+660,311,34,9,1.8,bark,.1)
- for(let [i,[x,h,z]] of towerSteps.entries()){
+ for(let [i,[x,h,z]] of localSteps.entries()){
   if(!i)continue
   let w=[0,20,16,20,17,23][i],d=[0,14,16,18,15,20][i],c=i===5?3:i===2?0:1
   soft(X+x,z,w,d,1.45,oak,h-c-1.45)
   if(c)soft(X+x,z,w-.8,d-.7,c,i===5?blush:0xffebce,h-c)
   box(X+x,z+d/2-1,w-3,.42,.26,light,h-c-1.68)
-  if(i===4)box(X+668,332,18,4,1.4,oak,h-c-1.42)
+  if(i===4)box(X+666,332,22,4,1.4,oak,h-c-1.42)
  }
  // Cubby with a circular opening toward the step and a low viewing window.
  box(X+667,316,18,18,1.35,oak,30.65)
@@ -1789,15 +1826,15 @@ fitted(1,'decor',.95,()=>{
   emit(new T.ExtrudeGeometry(s,{depth:.82,bevelEnabled:false}),new T.Matrix4().makeRotationY(rot).setPosition(X+x,32,z),oak)
  }
  face(658.7,316,-pi/2);face(667,324,0)
- for(let z of [310,324]){
-  box(X+669,z,16,1.2,1.3,bark,84)
-  rod([X+676,76,z],[X+662,84,z],1.3,bark)
+ for(let u of [658,673]){
+  box(X+u,315,1.2,17,1.3,bark,99)
+  rod([X+u,91,306],[X+u,99,322],1.3,bark)
  }
- soft(X+665,307,23,1.6,6,oak,86)
- soft(X+675.5,317,2,20,6,oak,86)
- soft(X+665,309,20,3.8,4.2,blush,88)
- soft(X+674,317,3.5,16,4.2,blush,88)
- for(let [x,y,z] of [[673,60,331],[647,76,310],[673,95,331]]){
+ soft(X+665,307,23,1.6,6,oak,101)
+ soft(X+675.5,317,2,20,6,oak,101)
+ soft(X+665,309,20,3.8,4.2,blush,103)
+ soft(X+674,317,3.5,16,4.2,blush,103)
+ for(let [x,y,z] of [[640,56,310],[640,87,310]]){
   box(X+x,z,8,7,1,oak,y)
   box(X+x,z,5,5,4,cream,y+1,0,cyl)
   for(let j=0;j<21;j++){
@@ -1806,6 +1843,7 @@ fitted(1,'decor',.95,()=>{
   }
   for(let j=0;j<9;j++)soft(X+x+Math.sin(j*2)*1.1,z+4,1.55,1,1.95,0x587435,y+3-j*1.55,j)
  }
+ pose=outer
 })
 
 for(const [batch,start,end,edit] of adjustments){
@@ -2103,8 +2141,8 @@ document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockEleme
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===v&&walk){yaw-=e.movementX*.0026;pitch=T.MathUtils.clamp(pitch-e.movementY*.0026,-1.37,1.37);dirty=true}})
 
 const stops=[
-[0,'Entrance',429,398,493,484,'7′9″ × 7′'],[0,'Drawing',254,461,184,536,'16′4″ × 12′'],[0,'Dining',282,404,105,376,'18′1″ × 9′7½″'],[0,'Kitchen',240,284,232,202,'13′ × 10′'],[0,'Dirty kitchen',130,273,66,247],[0,'Lounge',418,395,414,258,'16′ × 15′9″'],[0,'Front bed',644,339,557,418,'13′ × 13′9″'],[0,'Rear bed',555,145,627,222,'13′ × 16′'],[0,'Porch',609,622,479,513],[0,'Rear deck',348,133,494,190],
-[1,'Lounge',432,348,512,298],[1,'Bedroom 1',265,527,142,498],[1,'Bedroom 2',162,284,269,245],[1,'Bedroom 3',644,339,557,418],[1,'Bedroom 4',555,146,631,221],[1,'Kitchen',504,441,440,520],[1,'Sun room',557,526,646,518],[1,'Terrace',669,613,454,561,'6′10″ wide'],[1,'Balcony',348,192,483,219],
+[0,'Entrance',429,398,493,484,'7′9″ × 7′'],[0,'Drawing',254,461,184,536,'16′4″ × 12′'],[0,'Dining',282,404,105,376,'18′1″ × 9′7½″'],[0,'Kitchen',268,244,183,286,'13′ × 10′'],[0,'Dirty kitchen',116,250,103,300],[0,'Lounge',418,395,414,258,'16′ × 15′9″'],[0,'Front bed',644,339,557,418,'13′ × 13′9″'],[0,'Rear bed',555,145,627,222,'13′ × 16′'],[0,'Porch',609,622,479,513],[0,'Rear deck',348,133,494,190],
+[1,'Lounge',432,348,372,315],[1,'Bedroom 1',265,527,142,498],[1,'Bedroom 2',162,284,269,245],[1,'Bedroom 3',644,339,557,418],[1,'Bedroom 4',555,146,631,221],[1,'Kitchen',504,441,440,520],[1,'Sun room',556,512,665,508],[1,'Terrace',669,613,454,561,'6′10″ wide'],[1,'Balcony',348,192,483,219],
 [2,'Staff room',266,450,219,338],[2,'Stair hall',320,412,325,520],[2,'Roof lounge',522,400,613,505],
 [1,'Swing',575,531,657,518],[1,'Sofa bed',239,458,209,565],[1,'Desk · Bed 2',210,216,194,331],[1,'Desk · Bed 3',582,338,666,382],[1,'Bed 3 entry',540,331,610,332],
 [1,'Closet 1',195,440,211,362],[1,'Closet 2',129,304,62,323],[1,'Closet 3',644,324,719,343],[1,'Closet 4',669,143,743,166],[0,'Front closet',644,324,719,343],[0,'Rear closet',669,140,743,166],
@@ -2161,7 +2199,8 @@ function show(l){stair=null;
  setup();tell(l<0?'Drag to rotate · Pinch or scroll to zoom · Press “Walk inside” to go in':'Tap a room to enter · Drag to rotate')
 }
 function jump(i){if(i===-2){pet.view(true);return}stair=null;sunRequest=null;
- let [l,n,x,z,u,t]=stops[i];current=i;walk=true;level=l;rooms.value=i;goal=null;cam.position.set(x,eyeAt(x,z),z);yaw=Math.atan2(x-u,z-t);pitch=i===61?-.14:i===60?-.31:i===59?-.05:i===57||i===58?-.17:i===47||i===48?-.44:i===54?-.18:i===55?.13:i===56?-.22:i===4?-.21:i===21?-.12:i===53?-.22:i===0?-.17:i===51?.03:i===49?-.23:i===50?-.24:i===5?-.24:i===13||i===6?-.22:i===16?-.09:i===38?.78:i===48?-.36:i>=40?-.19:i===3||i===4||i===35?-.2:i>=27?-.09:i>=22?-.21:[1,2,5,6,7,10,11,12,13,14].includes(i)?-.155:0;setup()
+ let [l,n,x,z,u,t]=stops[i];current=i;walk=true;level=l;rooms.value=i;goal=null;cam.position.set(x,eyeAt(x,z),z);yaw=Math.atan2(x-u,z-t);pitch=i===10?-.39:i===3?.045:i===61?-.14:i===60?-.31:i===59?-.05:i===57||i===58?-.17:i===47||i===48?-.44:i===54?-.18:i===55?.13:i===56?-.22:i===4?-.21:i===21?-.12:i===53?-.22:i===0?-.17:i===51?.03:i===49?-.23:i===50?-.24:i===5?-.24:i===13||i===6?-.22:i===16?-.09:i===38?.78:i===48?-.36:i>=40?-.19:i===3||i===4||i===35?-.2:i>=27?-.09:i>=22?-.21:[1,2,5,6,7,10,11,12,13,14].includes(i)?-.155:0;setup()
+ pet.onArrival(i)
  tell((i===51?'Walk up the steps and in through the front door · ':'')+(matchMedia('(pointer:fine)').matches?'WASD to walk · Drag to look · F for focus':'Stick to walk · Tap the floor to walk there · Drag to look'))
 }
 function resetView(){if(walk)jump(current);else show(level)}
@@ -2209,7 +2248,7 @@ map.onclick=e=>{let l=Math.max(level,0),x=e.offsetX*900/map.clientWidth-38,z=e.o
  }
  }
  if(marks.length>1)marks=[];let best=15,P=[x,z];for(let [a,b,u,t] of edges[l])for(let [m,n] of [[a,b],[u,t]]){let d=Math.hypot(m-x,n-z);if(d<best){P=[m,n];best=d}}marks.push(P);mini();return}
- if(!walk)jump(stops.findIndex(p=>p[0]==l));let chosen=nearest(x,z);if(!chosen)return;stair=null;cam.position.set(chosen.x,eyeAt(chosen.x,chosen.z),chosen.z);goal=null;mapBox.hidden=true;dirty=true}
+ if(!walk)jump(stops.findIndex(p=>p[0]==l));let chosen=nearest(x,z);if(!chosen)return;stair=null;cam.position.set(chosen.x,eyeAt(chosen.x,chosen.z),chosen.z);goal=null;mapBox.hidden=true;pet.onArrival(-1);dirty=true}
 function zoom(s){dist=T.MathUtils.clamp(dist*s,180,4600);dirty=true}
 function shift(dx,dy){let k=2*dist*Math.tan(cam.fov*pi/360)/innerHeight;focus.x+=k*(-dx*Math.cos(yaw)-dy*Math.sin(pitch)*Math.sin(yaw));focus.z+=k*(dx*Math.sin(yaw)-dy*Math.sin(pitch)*Math.cos(yaw));focus.y+=dy*k*Math.cos(pitch)}
 // A flight pair shares the same footprint on each storey. Keep the
@@ -2310,8 +2349,8 @@ const routeMasks=new Map(),cols=310,rows=310
 function gridCell(x,z){return Math.round(x/3)+8+cols*(Math.round(z/3)+44)}
 function pointAt(i){return {x:(i%cols-8)*3,z:(Math.floor(i/cols)-44)*3}}
 function viewerFloor(){return level}
-function maskFor(level=viewerFloor()){
- let key=level*2+Number(furnished)
+function maskFor(level=viewerFloor(),kitty=false){
+ let key=level*2+Number(furnished)+(kitty?10:0)
  if(routeMasks.has(key))return routeMasks.get(key)
  const mask=new Uint8Array(cols*rows)
  function cover(a,b,c,d,r,line=false){
@@ -2321,8 +2360,8 @@ function maskFor(level=viewerFloor()){
  let t=Math.max(0,Math.min(1,((x-a)*h+(z-b)*k)/(h*h+k*k||1)))
  let u=line?a+h*t:Math.max(a,Math.min(x,c)),v=line?b+k*t:Math.max(b,Math.min(z,d))
  if((u-x)**2+(v-z)**2<=r*r)mask[gridCell(x,z)]=1}}
- for(let e of edges[level])cover(...e,8,true)
- if(furnished)for(let s of solid[level])cover(...s,9)
+ for(let e of edges[level])cover(...e,kitty?4:8,true)
+ if(furnished)for(let s of solid[level])cover(...s,kitty?4:9)
  if(!level)cover(286,316.43,316,316.43,7,true)
  if(level===1)cover(299,410,420,535,3)
  else if(level===2){cover(299,440,345,535,3);cover(345,460,420,535,3)}
@@ -2331,17 +2370,17 @@ function maskFor(level=viewerFloor()){
  for(let i=0;i<mask.length;i++){let {x,z}=pointAt(i);if(x< -12||x>879||z< -117||z>(level?657:783))mask[i]=1}
  routeMasks.set(key,mask);return mask
 }
-function nearest(x,z,r=40,l=level){
- let mask=maskFor(l),best=r*r,result=null
+function nearest(x,z,r=40,l=level,kitty=false){
+ let mask=maskFor(l,kitty),best=r*r,result=null
  for(let j=-r;j<=r;j+=3)for(let k=-r;k<=r;k+=3){
  let i=gridCell(x+j,z+k);if(mask[i]!==0)continue
  let p=pointAt(i),d=(p.x-x)**2+(p.z-z)**2
  if(d<best){best=d;result=p}}
  return result}
-function guide(target,l=level,from=cam.position){
- let start=nearest(from.x,from.z,15,l),end=nearest(target.x,target.z,40,l)
+function guide(target,l=level,from=cam.position,kitty=false){
+ let start=nearest(from.x,from.z,15,l,kitty),end=nearest(target.x,target.z,40,l,kitty)
  if(!start||!end)return null
- let mask=maskFor(l),a=gridCell(start.x,start.z),b=gridCell(end.x,end.z),q=[a],back=new Int32Array(mask.length)
+ let mask=maskFor(l,kitty),a=gridCell(start.x,start.z),b=gridCell(end.x,end.z),q=[a],back=new Int32Array(mask.length)
  back[a]=-1
  for(let j=0;j<q.length&&!back[b];j++){
  let i=q[j]
@@ -2352,7 +2391,7 @@ function guide(target,l=level,from=cam.position){
  if(!back[b])return null
  let path=[]
  for(let i=b;i!==-1;i=back[i])path.push(pointAt(i))
- if(path.length>170)return null
+ if(!kitty&&path.length>170)return null
  function direct(p,t){let n=Math.ceil(Math.hypot(p.x-t.x,p.z-t.z))
  for(let i=1;i<n;i++)if(mask[gridCell(p.x+(t.x-p.x)*i/n,p.z+(t.z-p.z)*i/n)])return false
  return true}
@@ -2569,7 +2608,7 @@ const pet=(()=>{
    affection=max(0,affection-dt)
    let love=sin(PI*affection/2.25)
    heart.visible=affection>0;heart.scale.setScalar(4.7+love)
-   heart.position.set(0,y+10+3*(2.25-affection),perched==='tree6'?11:4)
+   heart.position.set(0,perched==='tree5'?11+love:y+10+3*(2.25-affection),perched==='tree6'?11:4)
    heart.material.opacity=min(1,love*3)
    head.rotation.x-=love*.35;head.rotation.z+=love*.28*sin(time*6)
    for(let eye of eyes)eye.scale.y*=1-.96*min(1,love*2)
@@ -2597,10 +2636,102 @@ const pet=(()=>{
  const pos=root.position,menu=document.getElementById('catAction'),lens=new T.PerspectiveCamera(52,1,.4,3600)
  pos.set(417,1,364)
  let floor=0,rest='sit',wait=4,mode='auto',queue=[],flight=null,perched='',watching=false,nextPlan=0,task='',lastF=true,active=false,frame=0
- let auto=['nap','fridge','up','tree','wander','cubby','wander','down','follow'],index=0
+  // Perches use world x/z and height above the finished floor. The last pair
+ // is the accessible approach point, also used when jumping down.
+ const spots={
+  drawing:[0,191,18.1,564,191,539,'nap'],
+  dining:[0,223,31,383,264,405,'sit'],
+  nap:[0,414,18.1,227,414,251,'nap'],
+  fridge:[0,174,75.1,296,214,275,'perch'],
+  freezer:[0,126,36.1,302,126,274,'sit'],
+  front:[0,587,28.6,405,624,405,'nap'],
+  rear:[0,613,28.6,208,575,208,'sit'],
+  lounge:[1,372,18,315,396,317,'nap'],
+  bed1:[1,160,28.6,495,199,495,'nap'],
+  bed2:[1,246,28.6,252,212,252,'sit'],
+  bed3:[1,586,28.6,405,625,405,'nap'],
+  bed4:[1,612,28.6,214,575,214,'sit'],
+  upstairsKitchen:[1,461,35.1,542,464,513,'sit'],
+  staff:[2,236,28.6,361,236,402,'nap'],
+  roof:[2,604,19.8,547,604,519,'sit']
+ }
+ const arrivals={1:'drawing',2:'dining',3:'fridge',4:'freezer',5:'nap',6:'front',7:'rear',
+  10:'lounge',11:'bed1',12:'bed2',13:'bed3',14:'bed4',15:'upstairsKitchen',16:'tree',
+  19:'staff',21:'roof',22:'tree',23:'bed1',24:'bed2',25:'bed3',26:'bed3',34:'freezer',
+  59:'nap',35:'fridge',37:'lounge',38:'tree',39:'bed3',47:'freezer',48:'freezer',54:'front'}
+ function roomHere(){
+  const {x,z}=cam.position
+  if(stair!==null)return 'trail'
+  const inBox=(a,b,c,d)=>x>=a&&x<c&&z>=b&&z<d
+  if(level===0){
+   if(inBox(42,198,313,319))return x<154?'dirty':'fridge'
+   if(inBox(94,326,295,441))return 'dining'
+   if(inBox(94,448,295,591))return 'drawing'
+   if(inBox(320,208,514,398))return 'nap'
+  }
+  if(level===1){
+   if(inBox(544,479,701,559))return 'tree'
+   if(inBox(429,411,544,555))return 'upstairsKitchen'
+   if(inBox(94,424,292,591))return 'bed1'
+   if(inBox(125,183,311,344))return 'bed2'
+   if(inBox(315,234,518,366))return 'lounge'
+  }
+  if(level<2){
+   if(inBox(521,306,678,471))return level?'bed3':'front'
+   if(inBox(521,115,679,294))return level?'bed4':'rear'
+  }
+  if(level===2){
+   if(inBox(172,290,295,468))return 'staff'
+   if(inBox(475,390,682,561))return 'roof'
+  }
+  return 'trail'
+ }
+ let zone='',intent='follow',pending='',since=0
+ function wish(here){return !furnished||here==='trail'?'follow':here==='dirty'?'fridge':here}
+ function automatic(){return mode==='auto'||mode==='follow'}
+ function onArrival(i){
+  const p=cam.position
+  zone=roomHere();pending='';lastF=furnished
+  mode=menu.value='auto';task='';flight=null;queue=[];nextPlan=wait=0
+  floor=level;perched=rest='';sleep=sit=pace=affection=0
+  cat.position.y=0;heart.visible=false;petButton.classList.remove('active');petButton.textContent='♡ Pet Skylar'
+  intent=furnished&&arrivals[i]||'follow'
+  const spot=spots[intent]
+  if(spot){
+   const [,x,h,z,,,action]=spot
+   pos.set(x,levels[floor]+h,z);perched=intent;rest=action;wait=Infinity
+   sleep=+(rest==='nap');sit=1-sleep
+  }else if(intent==='tree'){
+   // Start just inside the opening from the upstairs kitchen.
+   pos.set(542,groundY(1),502);angle=PI/2
+  }else{
+   let point=nearest(p.x,p.z,24,floor)||p
+   const mask=maskFor(floor)
+   for(let d=3;d<=36;d+=3){
+    let x=p.x-d*sin(yaw),z=p.z-d*cos(yaw)
+    if(mask[gridCell(x,z)])break
+    point={x,z}
+   }
+   pos.set(point.x,groundY(floor),point.z);rest='sit';sit=1;wait=1.5
+  }
+  if(intent!=='tree')angle=atan2(p.x-pos.x,p.z-pos.z)
+  root.rotation.y=angle;pose(0,0,0,0);dirty=true
+ }
+ function respond(){
+  if(watching||!walk)return
+  const here=roomHere()
+  if(here===zone){pending='';return}
+  if(here!==pending){pending=here;since=time;return}
+  if(time-since<.24)return
+  zone=here;pending=''
+  const next=wish(here)
+  if(automatic()&&intent===next&&floor===level)return
+  command(mode==='follow'?'follow':'auto')
+ }
+
  const groundY=l=>levels[l]+1
  function path(l,x,z){
-  let p=guide({x,z},l,pos),result=[]
+  let p=guide({x,z},l,pos,true),result=[]
   for(;p;p=p.next)result.push({x:p.x,z:p.z,y:groundY(l)})
   return result
  }
@@ -2620,7 +2751,7 @@ const pet=(()=>{
  function hop(x,y,z,place){queue.push({x,y,z,place,jump:true})}
 
  function step(i){
-  const [x,h,z]=i===6?[667,32.85,316]:towerSteps[i]
+  const [x,h,z]=towerSteps[i]
   hop(x,levels[1]+h,z,i?'tree'+i:'')
   queue.at(-1).step=i
  }
@@ -2631,7 +2762,8 @@ const pet=(()=>{
    while(i>0)step(--i)
    return
   }
-  if(perched==='nap')hop(414,1,251,'')
+  const spot=spots[perched]
+  if(spot&&perched!=='fridge'){hop(spot[4],groundY(floor),spot[5],'');return}
   if(perched==='fridge'||perched==='counter'){
    if(perched==='fridge')hop(208,35,301,'counter')
    hop(214,1,275,'')
@@ -2639,6 +2771,7 @@ const pet=(()=>{
  }
  function command(value){
   if(value==='follow'&&!walk)jump(5)
+  zone=roomHere();pending='';intent=wish(zone)
   mode=value;task='';wait=0;nextPlan=0;rest='';menu.value=value
   if(flight==null&&!queue[0]?.jump)queue=[]
   else if(flight==null)queue.length=1
@@ -2648,20 +2781,20 @@ const pet=(()=>{
  function plan(){
   if(perched){leave();return}
   if(!task){
-   task=mode==='auto'?auto[index++%auto.length]:mode
+   task=automatic()?intent:mode
    if(task==='up'&&floor===2)task='down'
    if(task==='down'&&!floor)task='up'
-   if(!furnished&&(task==='nap'||task==='fridge'||task==='tree'||task==='cubby'))task='wander'
-   if(task==='wander'){let opts=floor===0?[5,2,0,3,6,1]:floor===1?[10,11,12,13,14]:[21,52];task=opts[Math.floor(rand()*opts.length)]}
+   if(!furnished&&task!=='up'&&task!=='down')task='follow'
   }
-  let tower=task==='tree'||task==='cubby',follow=task==='follow',target=tower?1:follow?level:typeof task==='number'?stops[task][0]:task==='up'?floor+1:task==='down'?floor-1:0
+  let tower=task==='tree'||task==='cubby',follow=task==='follow',spot=spots[task]
+  let target=tower?1:follow?level:task==='up'?floor+1:task==='down'?floor-1:spot?.[0]??level
   if(follow&&(!walk||level<0)){task='';wait=2;return}
   if(target!==floor){
    if(climb(min(floor,target),target>floor)){
-    if(task==='up'||task==='down'){task='';if(mode!=='auto')mode=menu.value='auto';queue.at(-1).pause=2}
+    if(task==='up'||task==='down'){task='';mode=menu.value='auto';intent='follow';queue.at(-1).pause=2}
     return
    }
-  }else if(tower&&furnished&&route(654,352)){
+  }else if(tower&&furnished&&route(towerSteps[0][0],towerSteps[0][2])){
    for(let i of (task==='tree'?[1,2,3,4,5]:[1,2,6]))step(i)
    queue.at(-1).action=task==='tree'?'nap':'sit';return
   }else if(follow){
@@ -2678,17 +2811,14 @@ const pet=(()=>{
     for(let q of a){q.follow=true;queue.push(q)}
    }else rest='sit'
    nextPlan=time+.52
-   if(mode==='auto'){task='';if(queue.length)queue.at(-1).pause=2;else wait=2}
    return
-  }else if(typeof task==='number'){
-   if(route(stops[task][2],stops[task][3])){queue.at(-1).pause=3;task='';return}
-  }else if(furnished&&task==='nap'&&route(414,251)){
-   hop(414,18.1,227,'nap');queue.at(-1).action='nap';return
-  }else if(furnished&&task==='fridge'&&route(214,275)){
-   hop(208,35,301,'counter');hop(174,75.1,296,'fridge');queue.at(-1).action='perch';return
+  }else if(spot&&route(spot[4],spot[5])){
+   if(task==='fridge')hop(208,35,301,'counter')
+   hop(spot[1],levels[floor]+spot[2],spot[3],task)
+   queue.at(-1).action=spot[6];return
   }
   task='';wait=1;rest='sit'
-  if(mode!=='follow')mode=menu.value='auto'
+  if(!automatic())mode=menu.value='auto'
  }
  function view(on){
   if(on&&!walk)jump(5)
@@ -2699,7 +2829,7 @@ const pet=(()=>{
  function render(){
   let x=pos.x,z=pos.z,y=pos.y,aim=new V(x,y+7-3*sleep,z),dest
   if(perched.startsWith('tree')||queue[0]?.step!=null){
-   dest=perched==='tree6'?new V(635,177,319):new V(619,min(242,y+23),362)
+   dest=perched==='tree6'?new V(638,175,491):new V(612,min(243,y+20),517)
   }else if(perched==='nap'||queue[0]?.place==='nap')dest=new V(427,38,258)
   else if(perched==='fridge'||queue[0]?.place==='fridge')dest=new V(192,91,251)
   else if(perched==='counter'||queue[0]?.place==='counter')dest=new V(235,54,258)
@@ -2728,9 +2858,11 @@ const pet=(()=>{
   if(!walk&&!watching)return
   time+=dt
   if(furnished!==lastF){
-   if(!furnished&&(perched.startsWith('tree')||queue[0]?.step!=null)){pos.set(654,130,352);perched='';queue=[]}
-   else if(!furnished&&(perched||queue[0]?.jump)){pos.set(perched==='nap'||queue[0]?.place==='nap'?414:214,1,perched==='nap'||queue[0]?.place==='nap'?251:275);perched='';queue=[]}
-   if(flight==null)command('auto');lastF=furnished
+   if(!furnished&&spots[perched]&&perched!=='fridge'){const s=spots[perched];pos.set(s[4],groundY(floor),s[5]);perched='';queue=[]}
+   else if(!furnished&&(perched.startsWith('tree')||queue[0]?.step!=null)){pos.set(towerSteps[0][0],130,towerSteps[0][2]);perched='';queue=[]}
+   else if(!furnished&&(perched==='fridge'||perched==='counter'||queue[0]?.place==='fridge'||queue[0]?.place==='counter')){pos.set(perched==='nap'||queue[0]?.place==='nap'?414:214,1,perched==='nap'||queue[0]?.place==='nap'?251:275);perched='';queue=[]}
+   if(!furnished&&queue[0]?.jump){queue=[];pos.y=groundY(floor);perched=''}
+   command('auto');lastF=furnished
   }
   menu.options[6].disabled=menu.options[7].disabled=menu.options[1].disabled=menu.options[2].disabled=!furnished
   menu.options[3].disabled=floor===2||flight!=null
@@ -2738,7 +2870,8 @@ const pet=(()=>{
   if(affection>0&&flight==null&&!queue[0]?.jump){
    pose(dt,0,0,0);dirty=true;return
   }
-  if(mode==='follow'&&time>=nextPlan&&queue[0]?.follow&&flight==null)queue=[]
+  respond()
+  if(automatic()&&time>=nextPlan&&queue[0]?.follow&&flight==null)queue=[]
   if(!queue.length&&time>=nextPlan&&(wait-=dt)<=0){rest='';plan()}
   let speed=0,air=0,slope=0,q=queue[0],heading=angle
   if(q){
@@ -2754,8 +2887,9 @@ const pet=(()=>{
      if(abs(rise)<2){
       pos.lerpVectors(q.start,new V(q.x,q.y,q.z),u);air=0;speed=21;heading=-PI/2
      }else{
-      pos.y=mix(q.start.y,q.y,u)+8.3*4*u*(1-u)
-      if(q.step===2&&perched==='tree1'||q.step===1&&perched==='tree2')pos.z+=9*air
+      const high=q.step===5||perched==='tree5'
+      pos.y=mix(q.start.y,q.y,u)+(high?7:8.3)*4*u*(1-u)
+      if(q.step===2&&perched==='tree1'||q.step===1&&perched==='tree2')pos.z+=6*air
      }
     }
     slope=air*(rise>0?.55:-.5);done=t>=1
@@ -2775,11 +2909,12 @@ const pet=(()=>{
     pos.set(q.x,q.y,q.z);queue.shift()
     if(q.landing!=null){floor=q.landing;flight=null}
     if(q.jump)perched=q.place
-    if(q.action&&task){rest=q.action;wait=mode==='auto'?(rest==='nap'?16:10):1e9;task=''}
+    if(q.action&&task){rest=q.action;wait=Infinity;task=''}
     if(q.pause){rest='sit';wait=q.pause}
    }
   }else if(perched==='tree6')heading=-PI/2
-  else if(perched==='tree5')heading=-.52
+  else if(perched==='tree5')heading=-1.15
+  else if(spots[perched]&&rest==='nap')heading=angle
   else if(rest==='nap')heading=1.02
   else if(rest==='perch')heading=PI-.26
   else if(rest==='sit')heading=atan2(cam.position.x-pos.x,cam.position.z-pos.z)
@@ -2791,7 +2926,7 @@ const pet=(()=>{
    if(time>=frame){dirty=true;frame=time+(watching||speed||air?1/60:1/16)}
   }
  }
- return {update,render,command,view,stroke:cuddle,touch,get watching(){return watching},get kitchen(){return !floor&&hypot(pos.x-316,pos.z-301)<45},get info(){return [floor,rest,task,queue.length,...pos.toArray(),flight,perched]}}
+ return {onArrival,update,render,command,view,stroke:cuddle,touch,get watching(){return watching},get kitchen(){return !floor&&hypot(pos.x-316,pos.z-301)<45},get info(){return [floor,rest,task,queue.length,...pos.toArray(),flight,perched]}}
 })()
 
 function draw(time){
